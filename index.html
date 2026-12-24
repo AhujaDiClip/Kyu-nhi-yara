@@ -7,7 +7,7 @@
 <link rel="icon" href="data:," />
 <title>Kyun Nhi Yaara — Voxel Lyric Player</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   * { box-sizing: border-box; }
   :root{
@@ -336,6 +336,19 @@
       (1:18.7 se), Poora gaana chuna hai to shuru se poora gaana — aur
       <b>usi orientation mein jo chuna hai</b> (Portrait ya Landscape).
       Download ki hui video mein gaana andar hi hoga, alag se lagana nahi padega.</p>
+      <div class="field" style="margin-bottom:12px">
+        <label>Video quality — 60 FPS</label>
+        <div class="seg" id="qualitySeg" role="group" aria-label="Video quality">
+          <button type="button" data-quality="1080p60" aria-pressed="false">1080p · 60 FPS</button>
+          <button type="button" data-quality="4k60" aria-pressed="true">4K · 60 FPS</button>
+        </div>
+        <p class="hint" style="margin:8px 0 0">Preview phone par smooth rehne ke liye halki
+        resolution par chalta hai; <b>export chuni hui quality mein render hota hai</b> —
+        4K matlab Portrait mein 2160×3840, Landscape mein 3840×2160, 60 FPS par.
+        4K60 export real-time record hota hai aur taqatwar phone/browser maangta hai;
+        device sambhal na paye to player khud 1080p60 par step-down karke bata dega,
+        chupke se atakti hui file nahi dega.</p>
+      </div>
       <div class="btnrow">
         <button class="btn" id="pickSong" type="button">🎵 Doosra gaana chuno</button>
         <input type="file" id="audioFile" accept="audio/*" hidden>
@@ -415,7 +428,8 @@ var state = {
   zoom: 1, lyricSize: 1, textY: 0, dusk: 0.3,
   petals: true, stars: true, drift: true,
   preset: 'chorus', exporting: false,
-  orient: 'portrait', landAmt: 0
+  orient: 'portrait', landAmt: 0,
+  quality: '4k60'   /* export quality; preview stays light & smooth */
 };
 function total(){ return Math.max(0.1, state.endAt - state.audioStart); }
 function songTime(){ return state.audioStart + state.time; }
@@ -471,12 +485,13 @@ var hemi = new THREE.HemisphereLight(0x8fa3ff, 0x3a2c4a, 0.75);
 scene.add(hemi);
 var sunLight = new THREE.DirectionalLight(0xffb37a, 1.6);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(1024,1024);
+sunLight.shadow.mapSize.set(1024,1024);   /* preview stays 60 FPS; export bumps it up */
+sunLight.shadow.radius = 5;
 sunLight.shadow.camera.left=-20; sunLight.shadow.camera.right=20;
 sunLight.shadow.camera.top=20; sunLight.shadow.camera.bottom=-20;
 sunLight.shadow.camera.far=90;
 sunLight.shadow.bias = -0.0004;
-sunLight.shadow.normalBias = 0.03;
+sunLight.shadow.normalBias = 0.05;
 scene.add(sunLight); scene.add(sunLight.target);
 var lampLight = new THREE.PointLight(0xffb454, 0.7, 22, 1.9);
 scene.add(lampLight);
@@ -1185,8 +1200,8 @@ lightShaft(world, 1.8, 10, 4.1, 3.6, -40, -0.78, -0.1, -0.38);
 lightShaft(world, 5.0, 12, -2.2, 3.5, -60, -0.85, 0.22, 0.1);
 
 /* chorus courtyard: open plaza, flower corners, fountain, glow pillars */
-box(world, 21, 0.14, 20, courtyardEdge, 0, 0.05, -63).castShadow = false;
-box(world, 19, 0.16, 18, courtyardStone, 0, 0.06, -63).castShadow = false;
+box(world, 21, 0.14, 21.6, courtyardEdge, 0, 0.05, -63.8).castShadow = false;
+box(world, 19, 0.16, 19.6, courtyardStone, 0, 0.06, -63.8).castShadow = false;
 /* two shallow steps up from the path into the courtyard */
 box(world, 4.4, 0.12, 0.9, courtyardEdge, 0, 0.06, -52.6).castShadow = false;
 box(world, 4.4, 0.14, 0.9, courtyardStone, 0, 0.07, -53.4).castShadow = false;
@@ -1204,9 +1219,11 @@ function flowerBed(x, z){
 flowerBed(-8.2, -56.5); flowerBed(8.2, -56.5);
 flowerBed(-8.2, -69.5); flowerBed(8.2, -69.5);
 tree(-10.6, -63, 2.05); tree(10.6, -63, 1.95);
-/* fountain at the far end */
-var fountain = new THREE.Group(); fountain.position.set(0, 0.12, -70.5); fountain.scale.setScalar(1.4); world.add(fountain);
-aoBlob(world, 0, 0.17, -70.5, 6.4, 6.4, 0.36);
+/* fountain pulled back to the far end of the plaza, so the ground
+   in front of it is clear walking space — nobody's path clips the
+   rim, and he can pass around either side toward the pier */
+var fountain = new THREE.Group(); fountain.position.set(0, 0.12, -71.6); fountain.scale.setScalar(1.28); world.add(fountain);
+aoBlob(world, 0, 0.17, -71.6, 5.9, 5.9, 0.36);
 box(fountain, 3.4, 0.7, 3.4, fountainStone, 0, 0.35, 0);
 /* basin rim as four stone edges so the water shows inside */
 box(fountain, 3.55, 0.18, 0.34, archStoneDark, 0, 0.76,  1.6);
@@ -1215,7 +1232,7 @@ box(fountain, 0.34, 0.18, 2.9, archStoneDark,  1.6, 0.76, 0);
 box(fountain, 0.34, 0.18, 2.9, archStoneDark, -1.6, 0.76, 0);
 box(fountain, 2.9, 0.18, 2.9, mat(0x10283e), 0, 0.66, 0).castShadow = false;  /* deep bed */
 var fountainWater = makeWater(0x14324e, 0x3d4f86, 0xffb454,
-  [new THREE.Vector2(0, -70.5)]);
+  [new THREE.Vector2(0, -71.6)]);
 var fountainSurface = new THREE.Mesh(new THREE.PlaneGeometry(2.92, 2.92),
   fountainWater.mat);
 fountainSurface.rotation.x = -Math.PI/2;
@@ -1236,7 +1253,7 @@ for(var fr=0; fr<3; fr++){
 box(fountain, 0.5, 1.7, 0.5, fountainStone, 0, 1.2, 0);
 box(fountain, 1.3, 0.3, 1.3, fountainStone, 0, 2.1, 0);
 box(fountain, 0.34, 0.5, 0.34, mat(0xffd98a, 0xffb454, 2.6), 0, 2.5, 0).castShadow = false;
-lampPositions.push({ x:0, y:3.62, z:-70.5 });
+lampPositions.push({ x:0, y:3.32, z:-71.6 });
 /* glowing block pillars around the plaza — the chorus words' home */
 var pillarGlowMat = mat(0xffd98a, 0xffa040, 1.9);
 [[-8,-58],[8,-58],[-8,-63],[8,-63],[-8,-68],[8,-68]].forEach(function(p){
@@ -1269,6 +1286,7 @@ function makeWater(deep, sky, glint, lanterns){
     uGlint:{ value:new THREE.Color(glint) },
     uGlintAmt:{ value:0.7 },
     uGlintX:{ value:-2.5 },
+    uLaneWidth:{ value:0.32 },
     uNormalMap:{ value:waterNormalTex },
     uLightDir:{ value:new THREE.Vector3(-0.4, 0.55, -0.72).normalize() },
     uLanterns:{ value:lamps },
@@ -1285,7 +1303,7 @@ function makeWater(deep, sky, glint, lanterns){
       ' gl_Position = projectionMatrix * mv; }',
     fragmentShader:
       'uniform float uTime; uniform vec3 uDeep; uniform vec3 uSky;' +
-      'uniform vec3 uGlint; uniform float uGlintAmt; uniform float uGlintX;' +
+      'uniform vec3 uGlint; uniform float uGlintAmt; uniform float uGlintX; uniform float uLaneWidth;' +
       'uniform sampler2D uNormalMap; uniform vec3 uLightDir;' +
       'uniform vec2 uLanterns[10]; uniform float uLanternAmt;' +
       'uniform vec3 uFogColor; uniform float uFogDensity;' +
@@ -1305,7 +1323,7 @@ function makeWater(deep, sky, glint, lanterns){
       ' float spec = pow(max(dot(n, hv), 0.0), 190.0);' +
       ' col += uGlint * spec * 1.5 * uGlintAmt;' +
       /* broken reflection lane under the sun/moon */
-      ' float lane = exp(-abs(vW.x - uGlintX - n.x*2.6) * 0.32);' +
+      ' float lane = exp(-abs(vW.x - uGlintX - n.x*2.6) * uLaneWidth);' +
       ' float sparkle = pow(clamp(n1.z*0.5 + 0.5, 0.0, 1.0), 4.0) *' +
       '   (0.55 + 0.45*sin(uTime*2.4 + p.y*4.2 + n.x*9.0));' +
       ' col += uGlint * lane * sparkle * 0.72 * uGlintAmt;' +
@@ -1426,16 +1444,122 @@ var sunHalo = new THREE.Mesh(new THREE.CircleGeometry(4.6, 32),
 sunHalo.position.z = -0.1; sunGroup.add(sunHalo);
 
 var moonGroup = new THREE.Group(); scene.add(moonGroup);
-var moonMat = new THREE.MeshBasicMaterial({ color:0xf2ecd8, transparent:true, opacity:0, fog:false });
-moonGroup.add(new THREE.Mesh(new THREE.CircleGeometry(1.5, 32), moonMat));
-var moonCut = new THREE.Mesh(new THREE.CircleGeometry(1.3, 32),
-  new THREE.MeshBasicMaterial({ color:0x141c42, transparent:true, opacity:0, fog:false }));
-moonCut.position.set(0.65, 0.3, 0.05); moonGroup.add(moonCut);
+/* Full moon, painted in code at 1024px: grey maria seas, hundreds of
+   craters whose floors sit in soft shadow with a lit rim on the
+   sunward side, fine regolith noise, and limb darkening so the disc
+   reads as a sphere. Kept dim on purpose — a quiet night moon, not
+   a floodlight; bloom stays restrained. */
+function moonTexture(){
+  var S = 1024, c = texCanvas(S, S), g = c.getContext('2d');
+  var r = seededRng(20261225), cx = S/2, cy = S/2, R = S/2 - 4;
+  g.clearRect(0, 0, S, S);
+  var base = g.createRadialGradient(cx - R*0.25, cy - R*0.3, R*0.1, cx, cy, R);
+  base.addColorStop(0, '#e9e6da'); base.addColorStop(0.55, '#d8d4c6');
+  base.addColorStop(0.85, '#b9b6a9'); base.addColorStop(1, '#8f8d84');
+  g.fillStyle = base;
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.fill();
+  g.save();
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI*2); g.clip();
+  /* maria — the dark seas, soft-edged overlapping pools */
+  var maria = [[-0.34,-0.30,0.34],[-0.08,-0.42,0.26],[0.22,-0.28,0.30],
+               [-0.42,0.02,0.27],[-0.12,-0.08,0.36],[0.30,0.06,0.24],
+               [-0.20,0.34,0.25],[0.12,0.30,0.20],[0.48,-0.05,0.17],
+               [-0.55,-0.28,0.18],[0.02,0.55,0.16]];
+  maria.forEach(function(m){
+    for(var i=0;i<26;i++){
+      var mx = cx + (m[0] + (r()-0.5)*m[2]*1.15) * R;
+      var my = cy + (m[1] + (r()-0.5)*m[2]*1.15) * R;
+      var mr = m[2] * R * (0.34 + r()*0.4);
+      var mg = g.createRadialGradient(mx, my, 0, mx, my, mr);
+      mg.addColorStop(0, 'rgba(96,102,116,0.34)');
+      mg.addColorStop(1, 'rgba(96,102,116,0)');
+      g.fillStyle = mg;
+      g.beginPath(); g.arc(mx, my, mr, 0, Math.PI*2); g.fill();
+    }
+  });
+  /* highland mottling */
+  for(var i=0;i<700;i++){
+    var a = r()*Math.PI*2, d = Math.sqrt(r())*R*0.97;
+    var px = cx + Math.cos(a)*d, py = cy + Math.sin(a)*d, pr = 3 + r()*22;
+    g.fillStyle = r() < 0.5 ? 'rgba(255,252,240,0.07)' : 'rgba(88,90,98,0.08)';
+    g.beginPath(); g.ellipse(px, py, pr, pr*(0.5+r()*0.6), r()*3.2, 0, Math.PI*2); g.fill();
+  }
+  /* craters: shadowed floor, soft inner shadow crescent on the
+     anti-sun side, bright rim arc facing the light (upper-left) */
+  function crater(px, py, pr, depth){
+    var fg = g.createRadialGradient(px - pr*0.18, py - pr*0.18, pr*0.1, px, py, pr);
+    fg.addColorStop(0, 'rgba(70,72,82,' + (0.30*depth) + ')');
+    fg.addColorStop(0.72, 'rgba(92,94,104,' + (0.20*depth) + ')');
+    fg.addColorStop(1, 'rgba(92,94,104,0)');
+    g.fillStyle = fg;
+    g.beginPath(); g.arc(px, py, pr, 0, Math.PI*2); g.fill();
+    g.strokeStyle = 'rgba(52,54,64,' + (0.42*depth) + ')';
+    g.lineWidth = Math.max(1, pr*0.16);
+    g.lineCap = 'round';
+    g.beginPath(); g.arc(px, py, pr*0.86, Math.PI*0.05, Math.PI*0.72); g.stroke();
+    g.strokeStyle = 'rgba(255,253,244,' + (0.55*depth) + ')';
+    g.lineWidth = Math.max(1, pr*0.13);
+    g.beginPath(); g.arc(px, py, pr*0.92, Math.PI*1.02, Math.PI*1.78); g.stroke();
+    if(pr > 16){   /* central peak catching light */
+      g.fillStyle = 'rgba(240,238,228,' + (0.35*depth) + ')';
+      g.beginPath(); g.ellipse(px - pr*0.08, py - pr*0.1, pr*0.16, pr*0.11, -0.6, 0, Math.PI*2); g.fill();
+    }
+  }
+  var placed = [];
+  for(var k=0;k<340;k++){
+    var ang = r()*Math.PI*2, dist = Math.sqrt(r())*R*0.94;
+    var qx = cx + Math.cos(ang)*dist, qy = cy + Math.sin(ang)*dist;
+    var qr = 2.5 + Math.pow(r(), 2.4) * 46;
+    if(dist + qr > R*0.995) continue;
+    placed.push([qx, qy, qr]);
+  }
+  placed.sort(function(a2, b2){ return b2[2] - a2[2]; });
+  placed.forEach(function(cr){ crater(cr[0], cr[1], cr[2], 0.55 + Math.min(0.45, cr[2]/60)); });
+  /* a few bright ray craters */
+  [[0.18,0.42,15],[-0.52,0.30,11],[0.55,-0.38,9]].forEach(function(rc){
+    var rx2 = cx + rc[0]*R, ry2 = cy + rc[1]*R;
+    for(var ray=0; ray<26; ray++){
+      var ra = r()*Math.PI*2, rl = rc[2]*(3 + r()*7);
+      g.strokeStyle = 'rgba(246,244,234,0.10)';
+      g.lineWidth = 1 + r()*2.4;
+      g.beginPath(); g.moveTo(rx2, ry2);
+      g.lineTo(rx2 + Math.cos(ra)*rl, ry2 + Math.sin(ra)*rl); g.stroke();
+    }
+    crater(rx2, ry2, rc[2], 1);
+  });
+  /* regolith grain */
+  for(var n=0;n<9000;n++){
+    var na = r()*Math.PI*2, nd = Math.sqrt(r())*R;
+    g.fillStyle = r() < 0.5 ? 'rgba(60,62,72,0.13)' : 'rgba(255,252,242,0.11)';
+    g.fillRect(cx + Math.cos(na)*nd, cy + Math.sin(na)*nd, 1.6, 1.6);
+  }
+  /* soft terminator shading + limb darkening: full, but spherical,
+     and never brighter than the night around it deserves */
+  var term = g.createLinearGradient(cx - R, cy - R*0.4, cx + R, cy + R*0.5);
+  term.addColorStop(0, 'rgba(255,250,235,0.10)');
+  term.addColorStop(0.55, 'rgba(0,0,0,0)');
+  term.addColorStop(1, 'rgba(24,28,52,0.30)');
+  g.fillStyle = term; g.fillRect(0, 0, S, S);
+  var limb = g.createRadialGradient(cx, cy, R*0.62, cx, cy, R);
+  limb.addColorStop(0, 'rgba(0,0,0,0)');
+  limb.addColorStop(0.82, 'rgba(20,24,48,0.10)');
+  limb.addColorStop(1, 'rgba(16,20,44,0.38)');
+  g.fillStyle = limb; g.fillRect(0, 0, S, S);
+  g.restore();
+  var t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+var moonMat = new THREE.MeshBasicMaterial({ map:moonTexture(), color:0xc9cede,
+  transparent:true, opacity:0, fog:false, depthWrite:false });
+var moonDisc = new THREE.Mesh(new THREE.CircleGeometry(2.65, 64), moonMat);
+moonGroup.add(moonDisc);
 var moonHaloMat = new THREE.SpriteMaterial({ map:glowTex, color:0xdfe8ff,
   transparent:true, opacity:0, depthWrite:false, fog:false,
   blending:THREE.AdditiveBlending });
 var moonHalo = new THREE.Sprite(moonHaloMat);
-moonHalo.scale.set(9, 9, 1); moonHalo.position.z = -0.2;
+moonHalo.scale.set(13, 13, 1); moonHalo.position.z = -0.2;
 moonGroup.add(moonHalo);
 var sunHaloSpriteMat = new THREE.SpriteMaterial({ map:glowTex, color:0xffa860,
   transparent:true, opacity:0.3, depthWrite:false, fog:false,
@@ -2735,6 +2859,36 @@ document.querySelectorAll('#orientSeg button').forEach(function(btn){
       : 'Portrait 9:16 — reel wala frame, gaana wahin chal raha hai.');
   });
 });
+/* export quality: 4K60 selected by default where the device can
+   hold a 3840px frame at all; otherwise start at 1080p60 and say so
+   in the selector itself rather than failing at export time */
+function syncQualitySeg(){
+  document.querySelectorAll('#qualitySeg button').forEach(function(b){
+    b.setAttribute('aria-pressed',
+      String(b.getAttribute('data-quality') === state.quality));
+  });
+}
+(function initQuality(){
+  var gl = renderer.getContext();
+  var maxTex = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 0;
+  var canCapture = !!(renderer.domElement.captureStream &&
+                      typeof MediaRecorder !== 'undefined');
+  if(!canCapture || maxTex < 3840) state.quality = '1080p60';
+  syncQualitySeg();
+})();
+document.querySelectorAll('#qualitySeg button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    if(state.exporting){ setStatus('Video record ho raha hai — quality export ke baad badalna.', true); return; }
+    state.quality = btn.getAttribute('data-quality');
+    syncQualitySeg();
+    setStatus(state.quality === '4k60'
+      ? '4K · 60 FPS chuna — export ' +
+        (state.orient === 'landscape' ? '3840×2160' : '2160×3840') +
+        ' par render hoga, preview smooth hi chalega. Device sambhal na paye to ' +
+        'export khud 1080p60 par step-down karke bata dega.'
+      : '1080p · 60 FPS chuna — halki file, har phone par smooth export.');
+  });
+});
 function applyPreset(name){
   if(state.exporting){ setStatus('Video record ho raha hai — preset export ke baad badalna.', true); return; }
   state.preset = name;
@@ -2846,6 +3000,12 @@ function buildGithubHtml(){
     var dl = clone.querySelector('#exportDownload');
     dl.hidden = true; dl.setAttribute('href', '#');
     clone.querySelector('#restoreSong').hidden = true;
+    var eb2 = clone.querySelector('#exportBtn');
+    eb2.textContent = '● Video banao'; eb2.classList.remove('recording');
+    clone.querySelectorAll('#qualitySeg button').forEach(function(b){
+      b.setAttribute('aria-pressed',
+        String(b.getAttribute('data-quality') === '4k60'));
+    });
     clone.querySelector('#recBadge').classList.remove('on');
     clone.querySelector('#lyrics').textContent = '';
     clone.querySelectorAll('#orientSeg button').forEach(function(b){
@@ -2911,11 +3071,60 @@ $('githubExportBtn').addEventListener('click', function(){
 var recorder = null, recChunks = [], lastExportSecond = -1, exportHoldT = -1;
 var exportSave = false, exportWaiting = false, exportWaitT = 0;
 var exportExt = 'webm', exportFileBase = 'kyun-nhi-yaara', exportOrientLabel = 'Portrait 9:16';
+var exportQualityLabel = '4K · 60 FPS', exportDimsLabel = '2160×3840';
+var exportFpsFrames = 0, exportFpsT = 0, exportSteppedDown = false;
+function exportDims(){
+  var land = state.orient === 'landscape';
+  if(state.quality === '4k60')
+    return land ? { w:3840, h:2160 } : { w:2160, h:3840 };
+  return land ? { w:1920, h:1080 } : { w:1080, h:1920 };
+}
+function previewPixelRatio(){
+  var q = (typeof qualityLevel === 'number') ? qualityLevel : 0;
+  if(q >= 2) return 1;
+  if(q === 1) return Math.min(window.devicePixelRatio || 1, 1.5);
+  return Math.min(window.devicePixelRatio || 1, 2);
+}
+function setShadowMapSize(n){
+  if(sunLight.shadow.mapSize.x === n) return;
+  sunLight.shadow.mapSize.set(n, n);
+  if(sunLight.shadow.map){ sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+}
+function applyExportSize(w, h){
+  setShadowMapSize(state.quality === '4k60' ? 2048 : 1536);
+  /* the canvas backing store becomes the exact export frame; CSS
+     still scales it into the stage, so the preview just looks the
+     same while every recorded pixel is real */
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = camera.aspect < 0.75 ? 48 : (camera.aspect < 1.1 ? 44 : 40);
+  camera.updateProjectionMatrix();
+  sizePost();
+  renderFrame();
+}
+function restorePreviewSize(){
+  setShadowMapSize(1024);
+  renderer.setPixelRatio(previewPixelRatio());
+  resize();
+}
+/* honest pre-flight: render the real scene at the chosen export
+   size a dozen times (GPU-synced) before recording a single frame.
+   If 4K cannot hold anywhere near 60 FPS here, step down to 1080p60
+   up front and tell the user — never a silently choppy 4K file. */
+function benchmarkExport(w, h){
+  applyExportSize(w, h);
+  var gl = renderer.getContext();
+  var t0 = performance.now(), frames = 12;
+  for(var i=0;i<frames;i++){ renderFrame(); if(gl && gl.finish) gl.finish(); }
+  return (performance.now() - t0) / frames;   /* ms per frame */
+}
 function stopExport(save){
   exportSave = !!save;
   exportWaiting = false;
   if(recorder && recorder.state !== 'inactive') recorder.stop();
   state.exporting = false;
+  restorePreviewSize();
   $('recBadge').classList.remove('on');
   var btn = $('exportBtn');
   btn.classList.remove('recording');
@@ -2961,9 +3170,30 @@ $('exportBtn').addEventListener('click', function(){
       'bina gaane wali file dene se achha hai rukna. Naye Chrome ya Safari mein try karo.', true);
     return;
   }
-  var videoTracks = renderer.domElement.captureStream(30).getVideoTracks();
+  /* size the frame first, prove the device can hold it, step down
+     openly if it cannot — only then start capturing */
+  exportSteppedDown = false;
+  /* export always renders the full look, even if the preview had
+     stepped its effects down to stay smooth on this phone */
+  qualityLevel = 0; postScale = 1;
+  compMat.uniforms.uDof.value = 1;
+  lampCones.forEach(function(m){ m.visible = true; });
+  lightShafts.forEach(function(m){ m.visible = true; });
+  var dims = exportDims();
+  var msPerFrame = benchmarkExport(dims.w, dims.h);
+  if(state.quality === '4k60' && msPerFrame > 18){   /* render alone must leave headroom inside the 16.7ms frame */
+    state.quality = '1080p60';
+    syncQualitySeg();
+    exportSteppedDown = true;
+    dims = exportDims();
+    applyExportSize(dims.w, dims.h);
+  }
+  exportDimsLabel = dims.w + '×' + dims.h;
+  exportQualityLabel = (state.quality === '4k60' ? '4K' : '1080p') + ' · 60 FPS';
+  var videoTracks = renderer.domElement.captureStream(60).getVideoTracks();
   var audioTracks = audioDest.stream.getAudioTracks();
   if(!videoTracks.length || !audioTracks.length){
+    restorePreviewSize();
     setStatus('Gaane ki awaaz pakad nahi payi, isliye video nahi banayi — ' +
       'bina gaane wali file nahi dunga. Ek baar phir try karo.', true);
     return;
@@ -2972,11 +3202,15 @@ $('exportBtn').addEventListener('click', function(){
   exportExt = picked.ext;
   exportOrientLabel = state.orient === 'landscape' ? 'Landscape 16:9' : 'Portrait 9:16';
   exportFileBase = (state.preset === 'custom' ? 'voxel-lyric' : 'kyun-nhi-yaara') + '-' +
-    (state.preset === 'full' ? 'poora-gaana' : state.preset) + '-' + state.orient;
+    (state.preset === 'full' ? 'poora-gaana' : state.preset) + '-' + state.orient +
+    '-' + state.quality;
   try {
     recorder = new MediaRecorder(new MediaStream(videoTracks.concat(audioTracks)),
-      { mimeType:picked.mime, videoBitsPerSecond:8000000, audioBitsPerSecond:192000 });
+      { mimeType:picked.mime,
+        videoBitsPerSecond:(state.quality === '4k60' ? 48000000 : 18000000),
+        audioBitsPerSecond:192000 });
   } catch(e){
+    restorePreviewSize();
     setStatus('Video record shuru nahi hui is browser mein — naye Chrome ya Safari mein try karo.', true);
     return;
   }
@@ -2995,11 +3229,13 @@ $('exportBtn').addEventListener('click', function(){
     link.download = exportFileBase + '.' + exportExt;
     link.hidden = false;
     setStatus('Video taiyaar hai (' + (blob.size/1048576).toFixed(1) + ' MB, ' +
-      exportOrientLabel + ', gaane ke saath sync mein). ' +
+      exportOrientLabel + ', ' + exportDimsLabel + ', ' + exportQualityLabel +
+      ', gaane ke saath sync mein). ' +
       'Neeche "Video download karo" dabao — gaana file ke andar hi hai.');
   };
   state.exporting = true; lastExportSecond = -1; exportHoldT = -1;
   exportWaiting = true; exportWaitT = 0;
+  exportFpsFrames = 0; exportFpsT = 0;
   $('exportDownload').hidden = true;
   $('recBadge').classList.add('on');
   var btn = $('exportBtn');
@@ -3015,8 +3251,12 @@ $('exportBtn').addEventListener('click', function(){
   hideBigPlay();
   recorder.start(250);
   setPlaying(true);
-  setStatus(exportOrientLabel + ' mein gaane ke saath video record ho raha hai — ' +
-    fmtClock(total()) + ' chalne do, aakhri frame bhi thamega…' +
+  setStatus((exportSteppedDown
+      ? 'Is device par 4K60 smooth nahi chala, isliye export 1080p60 par step-down kar diya — atakti hui 4K file se ye behtar hai. '
+      : '') +
+    exportOrientLabel + ' ' + exportDimsLabel + ' (' + exportQualityLabel +
+    ') mein gaane ke saath video record ho raha hai — ' +
+    fmtClock(total()) + ' real-time chalne do, aakhri frame bhi thamega…' +
     (total() > 60 ? ' (reel ke liye Chorus preset chhota padega)' : ''));
 });
 
@@ -3063,7 +3303,7 @@ var compMat = new THREE.ShaderMaterial({
     tBase:{ value:null }, tBloom:{ value:null },
     uBloomStrength:{ value:0.55 }, uTime:{ value:0 },
     uGrain:{ value:0.026 }, uVignette:{ value:0.2 },
-    uDof:{ value:1.0 }, uExposure:{ value:1.08 },
+    uDof:{ value:1.0 }, uExposure:{ value:1.02 },
     uTexel:{ value:new THREE.Vector2(1/800, 1/1400) }
   },
   vertexShader: POST_VERT, depthTest:false, depthWrite:false,
@@ -3151,6 +3391,7 @@ function renderFrame(){
 
 /* ================= resize ================= */
 function resize(){
+  if(state.exporting) return;   /* canvas holds the exact export frame */
   var w = stage.clientWidth, h = stage.clientHeight;
   if(!w || !h) return;
   renderer.setSize(w, h, false);
@@ -3264,7 +3505,7 @@ var KEYS = [
   /* bridge — he walks on alone, around the fountain, down to the pier */
   K(108.5, { camX:0, camY:5.0, camZ:-58.5, lookX:0.4, lookY:1.9, lookZ:-76,
              girlO:0, seatedO:0,
-             standX:4.2, standZ:-72.2, standRot:3.14, standO:1, standWalk:0.9, arms:0.08,
+             standX:4.7, standZ:-72.2, standRot:3.14, standO:1, standWalk:0.9, arms:0.08,
              dusk:0.92, petals:0.25, wordS:1.05, lamp:1.05 }),
   K(112.2, { camX:-3.1, camY:2.9, camZ:-72.5, lookX:0, lookY:1.8, lookZ:-86,
              girlO:0, seatedO:0,
@@ -3439,6 +3680,23 @@ function tick(dt){
     }
     if(state.playing && !audioDriven) syncAudio(false);
   }
+  if(state.exporting && !exportWaiting && state.quality === '4k60'){
+    exportFpsFrames++; exportFpsT += dt;
+    if(exportFpsT >= 6){
+      var fpsNow = exportFpsFrames / exportFpsT;
+      exportFpsFrames = 0; exportFpsT = 0;
+      if(fpsNow < 48){
+        setPlaying(false);
+        stopExport(false);
+        state.quality = '1080p60';
+        syncQualitySeg();
+        setStatus('4K60 is device par atak raha tha (' + Math.round(fpsNow) +
+          ' FPS), isliye export rok kar quality 1080p60 kar di hai — ' +
+          'chupke se choppy file nahi dunga. Ab Video banao dobara dabao, ' +
+          '1080p60 smooth record hoga.', true);
+      }
+    }
+  }
   var st = songTime();
   var p = poseAt(st);
   var landTarget = state.orient === 'landscape' ? 1 : 0;
@@ -3471,11 +3729,11 @@ function tick(dt){
   skyUni.bottomColor.value.lerpColors(SKY_BOT_A, SKY_BOT_B, duskSky);
   scene.fog.color.lerpColors(FOG_A, FOG_B, duskSky);
   scene.fog.density = lerp(0.0085, 0.0155, duskSky);
-  hemi.intensity = lerp(1.08, 0.68, duskAmt);
+  hemi.intensity = lerp(1.08, 0.56, duskAmt);
   /* key light comes from the visible sun (ahead-left, sinking);
      after dark it hands over to the visible moon (ahead-right) */
   var moonLightAmt = clamp((duskAmt - 0.78) * 3.6, 0, 1);
-  sunLight.intensity = lerp(lerp(2.0, 0.35, duskAmt), 0.6, moonLightAmt);
+  sunLight.intensity = lerp(lerp(2.0, 0.3, duskAmt), 0.38, moonLightAmt);   /* moonlight stays soft, not a floodlight */
   sunLight.color.lerpColors(new THREE.Color(0xffb37a), new THREE.Color(0xaac4ff), moonLightAmt);
   sunLight.position.set(
     _look.x + lerp(-17, 15, moonLightAmt),
@@ -3488,18 +3746,18 @@ function tick(dt){
     var dx = lp.x - _look.x, dz = lp.z - _look.z, d = dx*dx + dz*dz;
     if(d < nearD){ nearD = d; nearLamp = lp; }
   });
-  lampLight.intensity = p.lamp * lerp(1.7, 4.4, duskAmt);
+  lampLight.intensity = p.lamp * lerp(1.7, 3.5, duskAmt);
   if(nearLamp) lampLight.position.set(nearLamp.x, nearLamp.y, nearLamp.z);
   bounceLight.position.set(_look.x, 2.7, _look.z + 1.6);
-  bounceLight.intensity = p.lamp * lerp(0.9, 3.6, duskAmt);
+  bounceLight.intensity = p.lamp * lerp(0.9, 2.7, duskAmt);
   /* character rim: warm lantern edge at dusk, cool moon edge at
      night, always tracing the silhouette off the dark background */
   camera.getWorldDirection(_fwd);
   rimLight.position.set(_look.x + _fwd.x * 16 + 6, 9, _look.z + _fwd.z * 16);
   rimLight.target.position.set(_look.x, 1.4, _look.z);
-  rimLight.intensity = lerp(0.5, 1.5, duskAmt);
+  rimLight.intensity = lerp(0.5, 1.15, duskAmt);
   rimLight.color.lerpColors(RIM_WARM, RIM_COOL, moonLightAmt);
-  var rimAmt = lerp(0.55, 1.5, duskAmt);
+  var rimAmt = lerp(0.55, 1.15, duskAmt);
   charRimMats.forEach(function(m){
     m.userData.rim.color.value.copy(rimLight.color);
     m.userData.rim.strength.value = m.userData.rimBase * rimAmt;
@@ -3513,15 +3771,16 @@ function tick(dt){
   sunMat.opacity = sunVis;
   sunHalo.material.opacity = lerp(0.3, 0.05, duskAmt) * sunVis;
   var moonAmt = clamp((duskAmt - 0.74) * 3.4, 0, 1);
-  moonMat.opacity = moonAmt * 0.95;
-  moonHaloMat.opacity = moonAmt * 0.55;
+  moonMat.opacity = moonAmt * 0.96;
+  moonHaloMat.opacity = moonAmt * 0.3;   /* restrained halo, soft night */
   sunHaloSpriteMat.opacity = sunVis * lerp(0.34, 0.1, duskAmt);
   lanternHaloMat.opacity = lerp(0.1, 0.38, duskAmt) *
     (0.97 + 0.03 * Math.sin(elapsed * 5.1));
-  moonCut.material.opacity = moonAmt;
-  moonCut.material.color.copy(skyUni.topColor.value);
-  moonGroup.position.set(camera.position.x + 14 + land * 5,
-                         lerp(7, 12, moonAmt), camera.position.z - 62);
+  /* the full moon rides in-frame in both orientations: right of
+     centre, clear of the lyric boards, whole disc visible at the end */
+  moonGroup.position.set(camera.position.x + lerp(11, 7.2 + land * 3.6, moonAmt),
+                         lerp(7, 11.4, moonAmt), camera.position.z - 62);
+  moonDisc.lookAt(camera.position);
   starMat.opacity = state.stars ? clamp((duskAmt - 0.55) * 2.2, 0, 0.95) : 0;
   windowMat.emissiveIntensity = lerp(1.1, 2.0, duskAmt);
   archLampMat.emissiveIntensity = lerp(1.4, 2.9, clamp(p.arms, 0, 1));
@@ -3541,8 +3800,9 @@ function tick(dt){
   rw.uDeep.value.lerpColors(WATER_DEEP_A, WATER_DEEP_B, duskAmt);
   rw.uSky.value.lerpColors(WATER_SKY_A, WATER_SKY_B, duskAmt);
   rw.uGlint.value.lerpColors(GLINT_SUN, GLINT_MOON, moonLightAmt);
-  rw.uGlintAmt.value = lerp(0.95, 0.7, moonLightAmt);
+  rw.uGlintAmt.value = lerp(0.95, 0.52, moonLightAmt);
   rw.uGlintX.value = lerp(-3, 3, moonLightAmt);
+  rw.uLaneWidth.value = lerp(0.32, 0.17, moonLightAmt);   /* lane widens with the bigger moon */
   rw.uLightDir.value.set(sunLight.position.x - _look.x,
     Math.max(2, sunLight.position.y), sunLight.position.z - _look.z).normalize();
   rw.uLanternAmt.value = lerp(0.3, 0.95, duskAmt);
@@ -3572,7 +3832,7 @@ function tick(dt){
   });
   grassTimeUni.value = elapsed;
   compMat.uniforms.uTime.value = elapsed;
-  compMat.uniforms.uBloomStrength.value = lerp(0.38, 0.6, duskAmt);
+  compMat.uniforms.uBloomStrength.value = lerp(0.38, 0.46, duskAmt);
 
   /* ---- lyrics: glowing blocks, hard safe margin, sung-instant timing ---- */
   var cur = displayLine();
