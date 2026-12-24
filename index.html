@@ -285,7 +285,9 @@
     <div class="card">
       <h2>Look &amp; feel</h2>
       <p class="hint">Sab live hai — ghumao aur stage par dekho. Shabdon ka size kitna bhi badhao,
-      woh frame ke margin se bahar nahi jayenge.</p>
+      woh frame ke margin se bahar nahi jayenge. <b>Text upar-neeche</b> slider se saara text
+      frame mein thoda upar ya neeche sarka sakte ho — dono orientation mein aur download
+      hone wali video mein bhi wahi alignment rahegi, aur text margin ke andar hi rahega.</p>
       <div class="grid2">
         <div class="field">
           <label for="zoom">Zoom <span class="val" id="zoomVal"></span></label>
@@ -294,6 +296,10 @@
         <div class="field">
           <label for="lyricSize">Shabdon ka size <span class="val" id="lyricVal"></span></label>
           <input type="range" id="lyricSize" min="0.6" max="1.5" step="0.05" value="1">
+        </div>
+        <div class="field">
+          <label for="textY">Text upar-neeche <span class="val" id="textYVal"></span></label>
+          <input type="range" id="textY" min="-20" max="20" step="1" value="0">
         </div>
         <div class="field">
           <label for="dusk">Shaam kitni gehri (dusk) <span class="val" id="duskVal"></span></label>
@@ -406,7 +412,7 @@ var state = {
   audioStart: CHORUS_START, endAt: CHORUS_END,
   secPerLine: 4, syncOffset: 0,
   time: 0, playing: false, started: false,
-  zoom: 1, lyricSize: 1, dusk: 0.3,
+  zoom: 1, lyricSize: 1, textY: 0, dusk: 0.3,
   petals: true, stars: true, drift: true,
   preset: 'chorus', exporting: false,
   orient: 'portrait', landAmt: 0
@@ -1322,8 +1328,8 @@ function makeWater(deep, sky, glint, lanterns){
 }
 var pierLanternPts = [];
 [-75, -78.75, -82.5, -86.25, -90].forEach(function(lz){
-  pierLanternPts.push(new THREE.Vector2(-1.75, lz));
-  pierLanternPts.push(new THREE.Vector2(1.75, lz));
+  pierLanternPts.push(new THREE.Vector2(-2.0, lz));
+  pierLanternPts.push(new THREE.Vector2(2.0, lz));
 });
 var riverWater = makeWater(0x16355e, 0x4a5a9e, 0xffa860, pierLanternPts);
 var waterMat = riverWater.mat;
@@ -1342,27 +1348,29 @@ for(var pp=-75; pp>=-93; pp-=1.25){
   var plankMats = [pierWood, pierWoodB, pierWoodC];
   box(world, 3.2, 0.18, 1.12, plankMats[Math.abs(Math.round((pp+75)/1.25)) % 3], 0, 0.32, pp);
   if(Math.round((pp+75)/1.25) % 3 === 0){
-    box(world, 0.2, 1.5, 0.2, darkWood, -1.75, 0.55, pp);
-    box(world, 0.2, 1.5, 0.2, darkWood,  1.75, 0.55, pp);
-    box(world, 0.3, 0.36, 0.3, mat(0xffe2a8, 0xffb454, 2.7), -1.75, 1.45, pp).castShadow = false;
-    box(world, 0.3, 0.36, 0.3, mat(0xffe2a8, 0xffb454, 2.7),  1.75, 1.45, pp).castShadow = false;
+    box(world, 0.2, 1.5, 0.2, darkWood, -2.0, 0.55, pp);
+    box(world, 0.2, 1.5, 0.2, darkWood,  2.0, 0.55, pp);
+    box(world, 0.3, 0.36, 0.3, mat(0xffe2a8, 0xffb454, 2.7), -2.0, 1.45, pp).castShadow = false;
+    box(world, 0.3, 0.36, 0.3, mat(0xffe2a8, 0xffb454, 2.7),  2.0, 1.45, pp).castShadow = false;
     glowPool(world, 0, 0.43, pp, 1.9);
-    lampPositions.push({ x:-1.75, y:1.45, z:pp });
-    lampPositions.push({ x:1.75, y:1.45, z:pp });
-    lampCone(world, -1.75, 0.82, pp, 0.42);
-    lampCone(world,  1.75, 0.82, pp, 0.42);
+    lampPositions.push({ x:-2.0, y:1.45, z:pp });
+    lampPositions.push({ x:2.0, y:1.45, z:pp });
+    lampCone(world, -2.0, 0.82, pp, 0.42);
+    lampCone(world,  2.0, 0.82, pp, 0.42);
   }
 }
 box(world, 5.4, 0.2, 4.4, pierDeckWood, 0, 0.34, -95.5);
 /* steps up from the path onto the pier deck */
 box(world, 3.6, 0.18, 0.95, pierWood, 0, 0.09, -73.7);
 box(world, 3.6, 0.3, 0.95, pierWoodB, 0, 0.15, -74.6);
-/* railing along both edges and across the far end */
-[-1.62, 1.62].forEach(function(rx){
-  box(world, 0.12, 0.12, 19.5, darkWood, rx, 1.42, -84.5);
-  box(world, 0.1, 0.1, 19.5, darkWood, rx, 0.98, -84.5);
-  for(var rp=-75.5; rp>=-93.5; rp-=3)
+/* railing only around the end platform's outer edges — the walkway
+   itself stays open, so nothing fences across his feet on the way in */
+[-2.55, 2.55].forEach(function(rx){
+  box(world, 0.12, 0.12, 4.3, darkWood, rx, 1.42, -95.4);
+  box(world, 0.1, 0.1, 4.3, darkWood, rx, 0.98, -95.4);
+  [-93.5, -95.4, -97.3].forEach(function(rp){
     box(world, 0.14, 1.05, 0.14, barkWood, rx, 0.92, rp);
+  });
 });
 box(world, 5.4, 0.12, 0.12, darkWood, 0, 1.42, -97.4);
 [-2.55, 0, 2.55].forEach(function(rx){
@@ -1471,154 +1479,535 @@ for(var pi=0; pi<46; pi++){
   petalGroup.add(pm);
   petals.push({ m:pm, fall:0.25+rnd()*0.4, sway:rnd()*Math.PI*2, spin:(rnd()-0.5)*2.4 });
 }
-/* ================= characters ================= */
-function ownMat(color){ return new THREE.MeshStandardMaterial({ color:color, roughness:0.9 }); }
-var vestMat  = ownMat(0x2e6f6a);
-var dressMat = ownMat(0xe2543e);
-var scarfMat = ownMat(0xffb454);
-var skinMatB = ownMat(0xd9a066), hairMatB = ownMat(0x2a2018);
-var skinMatG = ownMat(0xe8b088), hairMatG = ownMat(0x1e1610);
-var shirtMat = ownMat(0xf0e6d2), pantsMat = ownMat(0x3a4468), shoeMat = ownMat(0x4a3428);
-var eyeMatB = ownMat(0x241a12), eyeMatG = ownMat(0x241a12);
-var girlMats = [dressMat, scarfMat, skinMatG, hairMatG, eyeMatG];
-girlMats.forEach(function(m){ m.transparent = true; });
-var seatedMats = [vestMat, shirtMat, pantsMat, shoeMat, skinMatB, hairMatB, eyeMatB];
-seatedMats.forEach(function(m){ m.transparent = true; });
+/* ================= characters =================
+   Smooth stylised people to match the upgraded scene: lathe-turned
+   torsos with fabric folds, tapered limbs with rounded articulated
+   joints (shoulder / elbow / hip / knee), shaped hair volumes,
+   woven-fabric bump + soft sheen on clothes, warm subsurface-feel
+   skin, and a fresnel rim tracing every silhouette against the
+   night. Same heights, colours, blocking and poses as before —
+   only the bodies are new. Idle life (breathing, blinking, head
+   turns, weight shifting) is driven in the animation loop. */
+function weaveTexture(){
+  /* plain-weave cloth: warp and weft threads catching light in turn */
+  var c = texCanvas(128, 128), g = c.getContext('2d'), r = seededRng(20241224);
+  g.fillStyle = '#e9e9e9'; g.fillRect(0, 0, 128, 128);
+  var cell = 8;
+  for(var y=0;y<128;y+=cell) for(var x=0;x<128;x+=cell){
+    var over = ((x+y)/cell) % 2 === 0;
+    var v = over ? 238 : 206;
+    g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+    g.fillRect(x, y, cell, cell);
+    g.fillStyle = over ? 'rgba(255,255,255,0.55)' : 'rgba(90,90,90,0.35)';
+    if(over) g.fillRect(x, y+2, cell, 2); else g.fillRect(x+2, y, 2, cell);
+  }
+  for(var i=0;i<900;i++){
+    g.globalAlpha = 0.05 + r()*0.12;
+    g.fillStyle = r() < 0.5 ? '#7a7a7a' : '#ffffff';
+    g.fillRect(r()*128, r()*128, 1.4, 1.4);
+  }
+  g.globalAlpha = 1;
+  var t = finishTex(c, true); t.repeat.set(5, 5);
+  return t;
+}
+function skinTexture(){
+  /* warm mottling + fine pores, near-white so the skin tint rules */
+  var c = texCanvas(128, 128), g = c.getContext('2d'), r = seededRng(777001);
+  g.fillStyle = '#f6ece2'; g.fillRect(0, 0, 128, 128);
+  var tones = ['#eed3bc', '#f9e8d8', '#e8c4a8', '#f3dcc6'];
+  for(var i=0;i<70;i++){
+    g.fillStyle = tones[Math.floor(r()*tones.length)];
+    g.globalAlpha = 0.16 + r()*0.3;
+    g.beginPath();
+    g.ellipse(r()*128, r()*128, 5 + r()*20, 4 + r()*13, r()*3.2, 0, Math.PI*2);
+    g.fill();
+  }
+  for(var n=0;n<1500;n++){
+    g.globalAlpha = 0.05 + r()*0.13;
+    g.fillStyle = r() < 0.55 ? '#b98a68' : '#fff6ea';
+    g.fillRect(r()*128, r()*128, 1.2, 1.2);
+  }
+  g.globalAlpha = 1;
+  var t = finishTex(c, true); t.repeat.set(3, 3);
+  return t;
+}
+function hairTexture(){
+  var c = texCanvas(128, 128), g = c.getContext('2d'), r = seededRng(313131);
+  g.fillStyle = '#d8d0c8'; g.fillRect(0, 0, 128, 128);
+  for(var i=0;i<210;i++){
+    var x = r()*128, v = 120 + Math.floor(r()*120);
+    g.strokeStyle = 'rgb(' + v + ',' + Math.floor(v*0.94) + ',' + Math.floor(v*0.86) + ')';
+    g.globalAlpha = 0.35 + r()*0.5;
+    g.lineWidth = 0.8 + r()*1.6;
+    g.beginPath(); g.moveTo(x, -4);
+    g.bezierCurveTo(x + (r()-0.5)*9, 42, x + (r()-0.5)*9, 86, x + (r()-0.5)*6, 132);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  var t = finishTex(c, true); t.repeat.set(4, 2);
+  return t;
+}
+var weaveTex = weaveTexture(), skinTex = skinTexture(), hairTex = hairTexture();
+
+/* fresnel rim: warm lantern edge one side of the night, cool moon
+   edge the other — colour and strength are driven per frame */
+var charRimMats = [];
+function addRim(m, strength){
+  m.userData.rimBase = strength;
+  m.userData.rim = { color:{ value:new THREE.Color(0xffb37a) },
+                     strength:{ value:strength } };
+  m.onBeforeCompile = function(shader){
+    shader.uniforms.uRimColor = m.userData.rim.color;
+    shader.uniforms.uRimStrength = m.userData.rim.strength;
+    shader.fragmentShader =
+      'uniform vec3 uRimColor;\nuniform float uRimStrength;\n' +
+      shader.fragmentShader.replace('#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\n' +
+        'float rimF = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);\n' +
+        'totalEmissiveRadiance += uRimColor * rimF * uRimStrength;');
+  };
+  m.customProgramCacheKey = function(){ return 'char-rim-v1'; };
+  charRimMats.push(m);
+  return m;
+}
+function clothMat(color, rim){
+  /* woven bump + the fresnel rim give the soft fabric sheen */
+  return addRim(new THREE.MeshStandardMaterial({
+    color:color, map:weaveTex, bumpMap:weaveTex, bumpScale:0.4,
+    roughness:0.78, metalness:0
+  }), rim == null ? 0.3 : rim);
+}
+function skinMatF(color){
+  /* warm subsurface feel: peach sheen + a breath of warm emissive,
+     so lantern light seems to glow through the skin, not sit on it */
+  return addRim(new THREE.MeshStandardMaterial({
+    color:color, map:skinTex, bumpMap:skinTex, bumpScale:0.12,
+    roughness:0.5, metalness:0,
+    emissive:0x331108, emissiveIntensity:0.55
+  }), 0.5);
+}
+function hairMatF(color){
+  return addRim(new THREE.MeshStandardMaterial({
+    color:color, map:hairTex, bumpMap:hairTex, bumpScale:0.25,
+    roughness:0.58, metalness:0
+  }), 0.38);
+}
+function plainMatF(color, rough, rim){
+  return addRim(new THREE.MeshStandardMaterial({
+    color:color, roughness:rough, metalness:0
+  }), rim == null ? 0.2 : rim);
+}
+/* a cool directional rim from ahead of the characters (moon side),
+   partner to the warm bounce light behind the camera */
+var rimLight = new THREE.DirectionalLight(0xaac4ff, 0);
+var RIM_WARM = new THREE.Color(0xffb37a), RIM_COOL = new THREE.Color(0xaac4ff);
+scene.add(rimLight); scene.add(rimLight.target);
+
+/* ---- smooth body-part helpers ---- */
+var sphereGeo = new THREE.SphereGeometry(1, 18, 13);
+function ell(parent, material, x, y, z, sx, sy, sz, name){
+  var m = new THREE.Mesh(sphereGeo, material);
+  m.position.set(x, y, z); m.scale.set(sx, sy, sz);
+  m.castShadow = true; m.receiveShadow = true;
+  if(name) m.name = name;
+  parent.add(m); return m;
+}
+function cap(parent, material, r, len, x, y, z){
+  var m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 12), material);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m); return m;
+}
+/* one tapered limb segment hanging from its joint at the group origin,
+   rounded at both ends so elbows and knees bend without a seam */
+function limbSeg(parent, rTop, rBot, len, material, jointMat){
+  var cyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(rBot, rTop, len, 14, 1), material);
+  cyl.position.y = -len/2;
+  cyl.castShadow = true; cyl.receiveShadow = true;
+  parent.add(cyl);
+  ell(parent, jointMat || material, 0, 0, 0, rTop, rTop*0.96, rTop);
+  ell(parent, material, 0, -len, 0, rBot, rBot*0.96, rBot);
+  return cyl;
+}
+function latheMesh(parent, pts, material, opt){
+  opt = opt || {};
+  var v2 = pts.map(function(p){ return new THREE.Vector2(p[0], p[1]); });
+  var geo = new THREE.LatheGeometry(v2, 36,
+    opt.phiStart || 0, opt.phiLength || Math.PI*2);
+  if(opt.foldAmp){
+    /* soft vertical fabric folds, deeper toward the hem */
+    var pos = geo.attributes.position;
+    for(var i=0;i<pos.count;i++){
+      var x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      var r = Math.hypot(x, z);
+      if(r < 0.02) continue;
+      var f = clamp((opt.foldTop - y) / Math.max(0.01, opt.foldTop - opt.foldBottom), 0, 1);
+      var ripple = 1 + Math.sin(Math.atan2(x, z) * (opt.foldFreq || 9) + (opt.foldPhase || 0))
+        * opt.foldAmp * (0.25 + 0.75*f);
+      pos.setX(i, x * ripple); pos.setZ(i, z * ripple);
+    }
+    geo.computeVertexNormals();
+  }
+  var m = new THREE.Mesh(geo, material);
+  if(opt.zScale) m.scale.z = opt.zScale;
+  m.castShadow = true; m.receiveShadow = true;
+  if(opt.name) m.name = opt.name;
+  parent.add(m); return m;
+}
+function makeHead(mats, isGirl, s){
+  var head = new THREE.Group(); head.name = 'head';
+  cap(head, mats.skin, 0.105*s, 0.12*s, 0, 0.06*s, 0);            /* neck */
+  ell(head, mats.skin, 0, 0.38*s, 0, 0.295*s, 0.34*s, 0.305*s);   /* skull */
+  ell(head, mats.skin, 0, 0.22*s, 0.045*s, 0.235*s, 0.21*s, 0.24*s); /* jaw */
+  ell(head, mats.skin, 0, 0.345*s, 0.315*s, 0.05*s, 0.065*s, 0.055*s); /* nose */
+  [-1, 1].forEach(function(side){
+    ell(head, mats.skin, side*0.29*s, 0.37*s, 0, 0.045*s, 0.085*s, 0.065*s); /* ears */
+  });
+  var eyes = [];
+  [-1, 1].forEach(function(side){
+    var eye = ell(head, mats.eye, side*0.112*s, 0.425*s, 0.278*s,
+                  0.042*s, 0.062*s, 0.028*s, side < 0 ? 'eyeL' : 'eyeR');
+    eye.castShadow = false;
+    eye.userData.bs = eye.scale.y;
+    eyes.push(eye);
+    var hl = ell(head, mats.white, side*0.112*s + 0.016*s, 0.455*s, 0.3*s,
+                 0.013*s, 0.013*s, 0.01*s);
+    hl.castShadow = false;
+    var brow = cap(head, mats.hair, 0.015*s, 0.085*s,
+                   side*0.115*s, 0.535*s, 0.285*s);
+    brow.rotation.z = Math.PI/2 + side*0.14;
+    brow.rotation.y = -side*0.25;
+    brow.castShadow = false;
+  });
+  var mouth = new THREE.Mesh(
+    new THREE.TorusGeometry(0.062*s, 0.012*s, 8, 20, Math.PI), mats.mouth);
+  mouth.position.set(0, 0.265*s, 0.285*s);
+  mouth.rotation.z = Math.PI;                       /* gentle smile arc */
+  mouth.rotation.x = -0.12;
+  head.add(mouth);
+  /* shaped hair volume */
+  ell(head, mats.hair, 0, 0.545*s, -0.045*s, 0.325*s, 0.30*s, 0.345*s);
+  var fringe = ell(head, mats.hair, 0, 0.63*s, 0.17*s, 0.30*s, 0.145*s, 0.165*s);
+  fringe.rotation.x = 0.32;
+  ell(head, mats.hair, 0, 0.42*s, -0.17*s, 0.315*s, 0.30*s, 0.21*s);
+  var hairBack = null, locks = [];
+  if(isGirl){
+    /* long hair down her back, hinged at the crown so it can lag
+       and sway with wind and walking */
+    hairBack = new THREE.Group();
+    hairBack.position.set(0, 0.56*s, -0.2*s);
+    head.add(hairBack);
+    ell(hairBack, mats.hair, 0, -0.26*s, -0.07*s, 0.29*s, 0.38*s, 0.155*s);
+    ell(hairBack, mats.hair, 0, -0.64*s, -0.11*s, 0.255*s, 0.36*s, 0.135*s);
+    ell(hairBack, mats.hair, 0, -0.98*s, -0.09*s, 0.20*s, 0.29*s, 0.11*s);
+    [-1, 1].forEach(function(side){
+      var lock = new THREE.Group();
+      lock.position.set(side*0.27*s, 0.42*s, 0.1*s);
+      head.add(lock);
+      var strand = cap(lock, mats.hair, 0.07*s, 0.42*s, 0, -0.26*s, 0);
+      strand.scale.z = 0.72;
+      locks.push(lock);
+    });
+  } else {
+    [-1, 1].forEach(function(side){
+      var burn = cap(head, mats.hair, 0.055*s, 0.16*s, side*0.285*s, 0.4*s, 0.05*s);
+      burn.scale.z = 0.8;
+    });
+  }
+  head.userData.baseY = 0;   /* set by the caller once positioned */
+  return { group:head, eyes:eyes, hairBack:hairBack, locks:locks };
+}
+function makeArm(side, sleeveMat, skinMat, upper, fore, r, sleeveFrac){
+  var a = new THREE.Group();
+  a.name = side < 0 ? 'armL' : 'armR';
+  ell(a, sleeveMat, 0, 0, 0, r*1.22, r*1.18, r*1.22);       /* shoulder ball */
+  var sleeveLen = upper * sleeveFrac;
+  limbSeg(a, r, r*0.88, sleeveLen, sleeveMat);
+  if(sleeveFrac < 1){
+    var rest = new THREE.Group(); rest.position.y = -sleeveLen; a.add(rest);
+    limbSeg(rest, r*0.86, r*0.74, upper - sleeveLen, skinMat);
+  }
+  var elbow = new THREE.Group(); elbow.position.y = -upper; a.add(elbow);
+  ell(elbow, skinMat, 0, 0, 0, r*0.8, r*0.78, r*0.8);       /* elbow joint */
+  limbSeg(elbow, r*0.76, r*0.6, fore, skinMat);
+  var hand = new THREE.Group(); hand.position.y = -fore; elbow.add(hand);
+  ell(hand, skinMat, 0, -0.075, 0.012, 0.082, 0.125, 0.048); /* palm + fingers */
+  ell(hand, skinMat, -side*0.075, -0.045, 0.035, 0.034, 0.055, 0.034); /* thumb */
+  a.userData.fore = elbow;
+  return a;
+}
+function makeLeg(side, thighMat, shinMat, shoeMat, soleMat, thigh, shin, r){
+  var leg = new THREE.Group();
+  leg.name = side < 0 ? 'legL' : 'legR';
+  limbSeg(leg, r, r*0.8, thigh, thighMat);
+  var knee = new THREE.Group(); knee.position.y = -thigh; leg.add(knee);
+  ell(knee, shinMat, 0, 0, 0, r*0.82, r*0.8, r*0.86);       /* knee joint */
+  limbSeg(knee, r*0.78, r*0.58, shin, shinMat);
+  var foot = new THREE.Group(); foot.position.y = -shin; knee.add(foot);
+  ell(foot, shoeMat, 0, -0.05, 0.085, 0.105, 0.072, 0.205); /* shoe */
+  ell(foot, soleMat, 0, -0.1, 0.085, 0.11, 0.032, 0.215);   /* sole */
+  leg.userData.knee = knee;
+  leg.userData.foot = foot;
+  return leg;
+}
+/* idle life shared by every rig: breathing chest, shoulders rising
+   with the breath, and blinking on each character's own rhythm */
+function blinkAmt(offset){
+  var cyc = (elapsed + offset) % 3.9;
+  return cyc < 0.24 ? Math.sin(cyc / 0.24 * Math.PI) : 0;
+}
+function applyIdle(rig, phase, amt){
+  if(!rig || amt <= 0) return;
+  var breath = Math.sin(elapsed * 1.45 + phase);
+  if(rig.chest){
+    var bs = 1 + breath * 0.02 * amt;
+    rig.chest.scale.x = rig.chest.userData.bsx * bs;
+    rig.chest.scale.z = rig.chest.userData.bsz * (1 + breath * 0.028 * amt);
+  }
+  [rig.armL, rig.armR].forEach(function(a){
+    if(a) a.position.y = a.userData.baseY + breath * 0.014 * amt;
+  });
+  if(rig.head) rig.head.position.y =
+    rig.head.userData.baseY + breath * 0.009 * amt;
+  var blink = blinkAmt(phase * 1.7);
+  rig.eyes.forEach(function(e){
+    e.scale.y = e.userData.bs * (1 - 0.9 * blink * amt);
+  });
+}
+function finishRig(rig){
+  if(rig.chest){
+    rig.chest.userData.bsx = rig.chest.scale.x;
+    rig.chest.userData.bsz = rig.chest.scale.z;
+  }
+  [rig.armL, rig.armR].forEach(function(a){
+    if(a) a.userData.baseY = a.position.y;
+  });
+  if(rig.head) rig.head.userData.baseY = rig.head.position.y;
+  return rig;
+}
+
+/* ---- the boy: one rig, seated and standing instances ---- */
+function makeBoyMats(){
+  var m = {
+    vest:clothMat(0x2e6f6a), shirt:clothMat(0xf0e6d2),
+    pants:clothMat(0x3a4468, 0.22), shoe:plainMatF(0x4a3428, 0.55, 0.18),
+    sole:plainMatF(0x2e2118, 0.8, 0.1),
+    skin:skinMatF(0xd9a066), hair:hairMatF(0x2a2018),
+    eye:plainMatF(0x241a12, 0.22, 0.06),
+    white:addRim(new THREE.MeshStandardMaterial({ color:0xfff6e8,
+      emissive:0xfff2dd, emissiveIntensity:0.5, roughness:0.4 }), 0.1),
+    mouth:plainMatF(0x8a4a3a, 0.6, 0.15)
+  };
+  m.vest.side = THREE.DoubleSide;
+  m.list = [m.vest, m.shirt, m.pants, m.shoe, m.sole, m.skin, m.hair,
+            m.eye, m.white, m.mouth];
+  m.list.forEach(function(x){ x.transparent = true; });
+  return m;
+}
+function makeBoy(mats){
+  var g = new THREE.Group();                 /* origin at the hips */
+  ell(g, mats.pants, 0, 0.0, 0, 0.335, 0.245, 0.26);          /* pelvis */
+  var legL = makeLeg(-1, mats.pants, mats.pants, mats.shoe, mats.sole,
+                     0.63, 0.59, 0.155);
+  var legR = makeLeg(1, mats.pants, mats.pants, mats.shoe, mats.sole,
+                     0.63, 0.59, 0.155);
+  legL.position.set(-0.185, -0.04, 0); legR.position.set(0.185, -0.04, 0);
+  g.add(legL); g.add(legR);
+  var torso = new THREE.Group(); torso.name = 'torso';
+  torso.position.y = 0.04; g.add(torso);
+  var chest = latheMesh(torso,
+    [[0.29,0.0],[0.335,0.14],[0.32,0.36],[0.35,0.58],[0.355,0.72],
+     [0.31,0.85],[0.18,0.93],[0.14,0.97]],
+    mats.shirt, { zScale:0.72, foldAmp:0.012, foldFreq:11,
+                  foldTop:0.7, foldBottom:0.0, name:'chest' });
+  /* vest worn open over the shirt, front panel showing through */
+  latheMesh(torso,
+    [[0.325,0.02],[0.365,0.16],[0.355,0.38],[0.385,0.6],[0.39,0.74],
+     [0.345,0.87],[0.22,0.94]],
+    mats.vest, { zScale:0.74, foldAmp:0.016, foldFreq:9,
+                 foldTop:0.8, foldBottom:0.0,
+                 phiStart:0.58, phiLength:Math.PI*2 - 1.16 });
+  [-1, 1].forEach(function(side){            /* vest front edges */
+    var trim = cap(torso, mats.vest, 0.034, 0.6, side*0.205, 0.47, 0.235);
+    trim.rotation.z = -side*0.17; trim.rotation.x = 0.08;
+  });
+  ell(torso, mats.vest, -0.24, 0.6, 0.21, 0.09, 0.07, 0.035);  /* pocket */
+  [0.28, 0.47, 0.66].forEach(function(by){   /* shirt buttons */
+    ell(torso, mats.sole, 0, by, 0.252, 0.022, 0.022, 0.014).castShadow = false;
+  });
+  var belt = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.045, 10, 30),
+                            mats.sole);
+  belt.rotation.x = Math.PI/2; belt.scale.set(1, 0.74, 1);
+  belt.position.y = 0.06; belt.castShadow = true;
+  torso.add(belt);
+  var collar = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.05, 10, 26),
+                              mats.shirt);
+  collar.rotation.x = Math.PI/2; collar.scale.set(1, 0.85, 1);
+  collar.position.y = 0.93; collar.castShadow = true;
+  torso.add(collar);
+  var headParts = makeHead(mats, false, 1);
+  headParts.group.position.y = 0.9;
+  torso.add(headParts.group);
+  var armL = makeArm(-1, mats.shirt, mats.skin, 0.52, 0.48, 0.115, 1);
+  var armR = makeArm(1, mats.shirt, mats.skin, 0.52, 0.48, 0.115, 1);
+  armL.position.set(-0.41, 0.8, 0); armR.position.set(0.41, 0.8, 0);
+  torso.add(armL); torso.add(armR);
+  return finishRig({ group:g, torso:torso, head:headParts.group,
+    eyes:headParts.eyes, chest:chest, armL:armL, armR:armR,
+    legL:legL, legR:legR });
+}
+var boyMatsSeat = makeBoyMats(), boyMatsStand = makeBoyMats();
+var vestMat = boyMatsSeat.vest, shirtMat = boyMatsSeat.shirt;
+var pantsMat = boyMatsSeat.pants, shoeMat = boyMatsSeat.shoe;
+var skinMatB = boyMatsSeat.skin, hairMatB = boyMatsSeat.hair;
+var eyeMatB = boyMatsSeat.eye;
+var seatedMats = boyMatsSeat.list;
+var vestMatS = boyMatsStand.vest, shirtMatS = boyMatsStand.shirt;
+var pantsMatS = boyMatsStand.pants, shoeMatS = boyMatsStand.shoe;
+var skinMatS = boyMatsStand.skin, hairMatS = boyMatsStand.hair;
+var eyeMatS = boyMatsStand.eye;
+var standingMats = boyMatsStand.list;
+standingMats.forEach(function(m){ m.opacity = 0; });
 
 /* --- the boy seated on the bench (intro / outro bookend) --- */
 var bench = new THREE.Group(); bench.position.set(-1.7, 0, 3); bench.rotation.y = 0.3; world.add(bench);
-box(bench, 2.0, 0.16, 0.72, benchWood, 0, 0.78, 0);
-box(bench, 2.0, 0.14, 0.12, benchWood, 0, 1.55, -0.34);
-box(bench, 2.0, 0.14, 0.12, benchWood, 0, 1.22, -0.34);
+box(bench, 2.0, 0.16, 0.72, benchWood, 0, 0.6, 0);
+box(bench, 2.0, 0.14, 0.12, benchWood, 0, 1.32, -0.34);
+box(bench, 2.0, 0.14, 0.12, benchWood, 0, 1.02, -0.34);
 [-0.85, 0.85].forEach(function(lx){
-  box(bench, 0.14, 0.78, 0.6, ironMat, lx, 0.39, 0);
-  box(bench, 0.14, 0.95, 0.12, ironMat, lx, 1.2, -0.34);
+  box(bench, 0.14, 0.6, 0.6, ironMat, lx, 0.3, 0);
+  box(bench, 0.14, 0.85, 0.12, ironMat, lx, 0.98, -0.34);
 });
-var boy = new THREE.Group(); boy.position.set(-0.25, 0.86, 0.02); bench.add(boy);
-box(boy, 0.72, 0.42, 0.5, pantsMat, 0, 0.18, 0);
-var boyTorso = new THREE.Group(); boyTorso.position.set(0, 0.36, 0); boy.add(boyTorso);
-box(boyTorso, 0.78, 0.92, 0.52, shirtMat, 0, 0.46, 0);
-box(boyTorso, 0.86, 0.8, 0.58, vestMat, 0, 0.5, -0.02);
-box(boyTorso, 0.3, 0.62, 0.06, shirtMat, 0, 0.52, 0.28);
-var boyHead = new THREE.Group(); boyHead.position.set(0, 1.02, 0); boyTorso.add(boyHead);
-box(boyHead, 0.62, 0.62, 0.58, skinMatB, 0, 0.32, 0);
-box(boyHead, 0.68, 0.24, 0.64, hairMatB, 0, 0.68, -0.02);
-box(boyHead, 0.68, 0.4, 0.16, hairMatB, 0, 0.48, -0.26);
-[-0.16, 0.16].forEach(function(ex){ box(boyHead, 0.09, 0.13, 0.04, eyeMatB, ex, 0.34, 0.3).castShadow=false; });
-function boyArm(side){
-  var a = new THREE.Group(); a.position.set(0.5*side, 0.82, 0); boyTorso.add(a);
-  box(a, 0.26, 0.56, 0.3, shirtMat, 0, -0.26, 0);
-  var fore = new THREE.Group(); fore.position.set(0, -0.54, 0); a.add(fore);
-  box(fore, 0.24, 0.42, 0.26, skinMatB, 0, -0.18, 0.03);
-  fore.rotation.x = -0.38;                 /* elbow bent, hands in lap */
-  a.userData.fore = fore;
-  a.rotation.x = -0.55; a.rotation.z = 0.14*side;
-  return a;
-}
-var boyArmL = boyArm(-1), boyArmR = boyArm(1);
-[-0.22, 0.22].forEach(function(lx){
-  box(boy, 0.3, 0.3, 0.85, pantsMat, lx, 0.12, 0.55);
-  box(boy, 0.28, 0.82, 0.3, pantsMat, lx, -0.42, 0.92);
-  box(boy, 0.3, 0.16, 0.5, shoeMat, lx, -0.8, 1.02);
+/* contact AO where he meets the seat, and under his planted feet */
+var seatAO = blobShadow(bench, 1.05, 0.8);
+seatAO.position.set(-0.25, 0.695, 0.04); seatAO.material.opacity = 0.38;
+var seatFeetAO = blobShadow(bench, 1.0, 0.75);
+seatFeetAO.position.set(-0.25, 0.03, 0.72); seatFeetAO.material.opacity = 0.42;
+var boyRig = makeBoy(boyMatsSeat);
+var boy = boyRig.group; boy.position.set(-0.25, 0.9, 0.02); bench.add(boy);
+[boyRig.legL, boyRig.legR].forEach(function(leg){
+  leg.rotation.x = -1.35;                    /* thighs slope to the knees */
+  leg.userData.knee.rotation.x = 1.35;       /* shins drop, feet planted */
+  leg.userData.foot.rotation.x = 0.0;
 });
+var boyTorso = boyRig.torso, boyHead = boyRig.head;
+var boyArmL = boyRig.armL, boyArmR = boyRig.armR;
+boyArmL.rotation.set(-0.55, 0, -0.14); boyArmR.rotation.set(-0.55, 0, 0.14);
+boyArmL.userData.fore.rotation.x = -0.38;
+boyArmR.userData.fore.rotation.x = -0.38;
 
 /* --- the girl: she walks away through the whole world --- */
+var dressMat = clothMat(0xe2543e);
+var scarfMat = clothMat(0xffb454);
+var skinMatG = skinMatF(0xe8b088), hairMatG = hairMatF(0x1e1610);
+var eyeMatG = plainMatF(0x241a12, 0.22, 0.06);
+var girlMatsObj = {
+  dress:dressMat, scarf:scarfMat, skin:skinMatG, hair:hairMatG, eye:eyeMatG,
+  sole:plainMatF(0x2e2118, 0.8, 0.1),
+  white:addRim(new THREE.MeshStandardMaterial({ color:0xfff6e8,
+    emissive:0xfff2dd, emissiveIntensity:0.5, roughness:0.4 }), 0.1),
+  mouth:plainMatF(0xb85a4a, 0.55, 0.15)
+};
+dressMat.side = THREE.DoubleSide;
+scarfMat.side = THREE.DoubleSide;
+var girlMats = [dressMat, scarfMat, skinMatG, hairMatG, eyeMatG,
+                girlMatsObj.sole, girlMatsObj.white, girlMatsObj.mouth];
+girlMats.forEach(function(m){ m.transparent = true; });
+var blushMatG = new THREE.MeshStandardMaterial({ color:0xff9a8a,
+  transparent:true, opacity:0.45, roughness:0.9 });
+
 var girl = new THREE.Group(); world.add(girl);
-box(girl, 0.95, 0.55, 0.8, dressMat, 0, 0.62, 0);
-box(girl, 0.78, 0.5, 0.66, dressMat, 0, 1.08, 0);
-box(girl, 0.62, 0.62, 0.5, dressMat, 0, 1.58, 0);
-box(girl, 0.66, 0.18, 0.54, scarfMat, 0, 1.86, 0);
+var girlBody = new THREE.Group(); girl.add(girlBody);   /* weight-shift rig */
+var girlDress = latheMesh(girlBody,
+  [[0.5,0.4],[0.525,0.52],[0.47,0.78],[0.405,1.04],[0.335,1.28],
+   [0.305,1.44],[0.335,1.64],[0.345,1.78],[0.3,1.9],[0.17,1.98],[0.135,2.02]],
+  dressMat, { zScale:0.78, foldAmp:0.035, foldFreq:10,
+              foldTop:1.5, foldBottom:0.4, name:'chest' });
+var sash = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.05, 10, 30), scarfMat);
+sash.rotation.x = Math.PI/2; sash.scale.set(1, 0.78, 1);
+sash.position.y = 1.36; sash.castShadow = true;
+girlBody.add(sash);
 /* dress hem: cloth segments around the skirt edge, hinged at the top
    so they can lag and flutter behind her movement */
 var hemSegs = [];
 for(var hi=0; hi<10; hi++){
   var hang = hi/10 * Math.PI*2;
   var hpivot = new THREE.Group();
-  hpivot.position.set(Math.sin(hang)*0.47, 0.54, Math.cos(hang)*0.4);
+  hpivot.position.set(Math.sin(hang)*0.49, 0.52, Math.cos(hang)*0.39);
   hpivot.rotation.y = hang;
-  girl.add(hpivot);
+  girlBody.add(hpivot);
   var hhinge = new THREE.Group(); hpivot.add(hhinge);
-  box(hhinge, 0.32, 0.36, 0.07, dressMat, 0, -0.16, 0.02);
+  var hemPanel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.17, 0.2, 0.36, 6, 1, true, -0.55, 1.1),
+    dressMat);
+  hemPanel.position.set(0, -0.16, -0.06);
+  hemPanel.castShadow = true;
+  hhinge.add(hemPanel);
   hemSegs.push({ h:hhinge, ang:hang });
 }
-var girlHead = new THREE.Group(); girlHead.position.set(0, 1.95, 0); girl.add(girlHead);
-box(girlHead, 0.58, 0.6, 0.54, skinMatG, 0, 0.3, 0);
-box(girlHead, 0.64, 0.22, 0.6, hairMatG, 0, 0.66, -0.02);
-box(girlHead, 0.64, 1.15, 0.18, hairMatG, 0, 0.05, -0.3);
-[-0.15, 0.15].forEach(function(ex){ box(girlHead, 0.09, 0.13, 0.04, eyeMatG, ex, 0.32, 0.28).castShadow=false; });
-function girlArm(side){
-  var a = new THREE.Group(); a.position.set(0.42*side, 1.78, 0); girl.add(a);
-  box(a, 0.22, 0.5, 0.26, dressMat, 0, -0.24, 0);
-  var fore = new THREE.Group(); fore.position.set(0, -0.5, 0); a.add(fore);
-  box(fore, 0.2, 0.4, 0.22, skinMatG, 0, -0.17, 0);
-  fore.rotation.x = -0.22;
-  a.userData.fore = fore;
-  a.rotation.z = 0.18*side;
-  return a;
-}
-var girlArmL = girlArm(-1), girlArmR = girlArm(1);
-var girlFeet = [];
-[-0.2, 0.2].forEach(function(lx){
-  var f = new THREE.Group(); f.position.set(lx, 0.42, 0); girl.add(f);
-  box(f, 0.22, 0.26, 0.24, skinMatG, 0, -0.11, 0);
-  var knee = new THREE.Group(); knee.position.set(0, -0.24, 0); f.add(knee);
-  box(knee, 0.2, 0.24, 0.22, skinMatG, 0, -0.09, 0);
-  box(knee, 0.24, 0.13, 0.42, scarfMat, 0, -0.2, 0.08);
-  f.userData.knee = knee;
-  girlFeet.push(f);
+/* scarf wrapped at her neck, a drape at the front, tail behind */
+var scarfWrap = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.078, 12, 28), scarfMat);
+scarfWrap.rotation.x = Math.PI/2 - 0.18; scarfWrap.scale.set(1, 0.85, 1);
+scarfWrap.position.y = 1.99; scarfWrap.castShadow = true;
+girlBody.add(scarfWrap);
+var scarfDrape = ell(girlBody, scarfMat, 0.09, 1.8, 0.29, 0.105, 0.23, 0.05);
+scarfDrape.rotation.x = 0.14; scarfDrape.rotation.z = -0.1;
+var girlHeadParts = makeHead(girlMatsObj, true, 0.94);
+var girlHead = girlHeadParts.group;
+girlHead.position.y = 2.0;
+girlBody.add(girlHead);
+[-1, 1].forEach(function(side){              /* blush */
+  var bl = ell(girlHead, blushMatG, side*0.185, 0.31, 0.245, 0.065, 0.042, 0.02);
+  bl.castShadow = false;
 });
+var girlHairBack = girlHeadParts.hairBack;
+var girlHairLocks = girlHeadParts.locks;
+var girlArmL = makeArm(-1, dressMat, skinMatG, 0.48, 0.44, 0.1, 0.55);
+var girlArmR = makeArm(1, dressMat, skinMatG, 0.48, 0.44, 0.1, 0.55);
+girlArmL.position.set(-0.36, 1.86, 0); girlArmR.position.set(0.36, 1.86, 0);
+girlArmL.rotation.z = -0.18; girlArmR.rotation.z = 0.18;
+girlArmL.userData.fore.rotation.x = -0.22;
+girlArmR.userData.fore.rotation.x = -0.22;
+girlBody.add(girlArmL); girlBody.add(girlArmR);
+var girlFeet = [];
+[-0.17, 0.17].forEach(function(lx, i){
+  var leg = makeLeg(i === 0 ? -1 : 1, skinMatG, skinMatG, scarfMat,
+                    girlMatsObj.sole, 0.55, 0.51, 0.125);
+  leg.position.set(lx, 1.16, 0);
+  girlBody.add(leg);
+  girlFeet.push(leg);
+});
+var girlRig = finishRig({ group:girl, body:girlBody, head:girlHead,
+  eyes:girlHeadParts.eyes, chest:girlDress, armL:girlArmL, armR:girlArmR });
 var scarfTail = [];
 for(var sti2=0; sti2<7; sti2++){
-  scarfTail.push(box(girl, 0.27 - sti2*0.018, 0.08, 0.22, scarfMat, 0, 1.8, -0.33 - sti2*0.2));
+  var seg = ell(girlBody, scarfMat, 0, 2.0 - sti2*0.04, -0.33 - sti2*0.2,
+                0.155 - sti2*0.01, 0.058, 0.165);
+  scarfTail.push(seg);
 }
 var GIRL_HOME = { x:1.5, z:3.4 };
 /* scarf cloth state: each segment is a little mass on a spring, pulled
    by wind and left behind by her movement, chained to its neighbour */
 var scarfState = scarfTail.map(function(seg, i){
-  return { p:new THREE.Vector3(0, 1.8 - i*0.035, -0.33 - i*0.2),
+  return { p:new THREE.Vector3(0, 2.0 - i*0.04, -0.33 - i*0.2),
            v:new THREE.Vector3() };
 });
 var girlPrevPos = null, girlVelSm = new THREE.Vector3();
 var hemSway = 0, hemSwayV = 0;
 var girlWalkSm = 0, standWalkSm = 0;
+var girlPhase = 0, standPhase = 0, standPrevPos = null;
 
 /* --- the boy standing/walking: street, archway, courtyard, pier --- */
-var vestMatS = ownMat(0x2e6f6a), shirtMatS = ownMat(0xf0e6d2), pantsMatS = ownMat(0x3a4468);
-var shoeMatS = ownMat(0x4a3428), skinMatS = ownMat(0xd9a066), hairMatS = ownMat(0x2a2018);
-var eyeMatS = ownMat(0x241a12);
-var standingMats = [vestMatS, shirtMatS, pantsMatS, shoeMatS, skinMatS, hairMatS, eyeMatS];
-standingMats.forEach(function(m){ m.transparent = true; m.opacity = 0; });
 var boyStand = new THREE.Group(); boyStand.visible = false; world.add(boyStand);
-var standLegs = [];
-[-0.21, 0.21].forEach(function(lx){
-  var leg = new THREE.Group(); leg.position.set(lx, 0.98, 0); boyStand.add(leg);
-  box(leg, 0.29, 0.52, 0.32, pantsMatS, 0, -0.26, 0);
-  var knee = new THREE.Group(); knee.position.set(0, -0.52, 0); leg.add(knee);
-  box(knee, 0.27, 0.46, 0.3, pantsMatS, 0, -0.21, 0);
-  box(knee, 0.31, 0.16, 0.5, shoeMatS, 0, -0.45, 0.08);
-  leg.userData.knee = knee;
-  standLegs.push(leg);
-});
-box(boyStand, 0.72, 0.34, 0.5, pantsMatS, 0, 1.08, 0);
-var standTorso = new THREE.Group(); standTorso.position.set(0, 1.22, 0); boyStand.add(standTorso);
-box(standTorso, 0.78, 0.92, 0.52, shirtMatS, 0, 0.46, 0);
-box(standTorso, 0.86, 0.8, 0.58, vestMatS, 0, 0.5, -0.02);
-box(standTorso, 0.3, 0.62, 0.06, shirtMatS, 0, 0.52, 0.28);
-var standHead = new THREE.Group(); standHead.position.set(0, 1.0, 0); standTorso.add(standHead);
-box(standHead, 0.62, 0.62, 0.58, skinMatS, 0, 0.32, 0);
-box(standHead, 0.68, 0.24, 0.64, hairMatS, 0, 0.68, -0.02);
-box(standHead, 0.68, 0.4, 0.16, hairMatS, 0, 0.48, -0.26);
-[-0.16, 0.16].forEach(function(ex){ box(standHead, 0.09, 0.13, 0.04, eyeMatS, ex, 0.34, 0.3).castShadow=false; });
-function standArm(side){
-  var a = new THREE.Group(); a.position.set(0.5*side, 0.82, 0); standTorso.add(a);
-  box(a, 0.26, 0.56, 0.3, shirtMatS, 0, -0.26, 0);
-  var fore = new THREE.Group(); fore.position.set(0, -0.54, 0); a.add(fore);
-  box(fore, 0.24, 0.42, 0.26, skinMatS, 0, -0.18, 0.02);
-  fore.rotation.x = -0.18;
-  a.userData.fore = fore;
-  return a;
-}
-var standArmL = standArm(-1), standArmR = standArm(1);
+var standRig = makeBoy(boyMatsStand);
+standRig.group.position.y = 1.39;             /* hip height, feet planted */
+boyStand.add(standRig.group);
+var standLegs = [standRig.legL, standRig.legR];
+var standTorso = standRig.torso, standHead = standRig.head;
+var standArmL = standRig.armL, standArmR = standRig.armR;
+standArmL.userData.fore.rotation.x = -0.18;
+standArmR.userData.fore.rotation.x = -0.18;
 
 /* --- the pier bench: empty all song, he sits here at the end and stays --- */
 var pierBench = bench.clone(true);
@@ -1630,15 +2019,33 @@ var pierBoy = pierBench.children[pierBench.children.length - 1];
 pierBoy.position.x = 0;
 pierBoy.traverse(function(m){
   if(m.isMesh && seatedMats.indexOf(m.material) >= 0){
+    var rimBase = m.material.userData.rimBase || 0.3;
     var c = m.material.clone(); c.transparent = true; c.opacity = 0;
+    c.userData = {};
+    addRim(c, rimBase);
     m.material = c; pierMats.push(c);
   }
 });
 pierBoy.visible = false;
-var pierTorso = pierBoy.children[1];
+var pierTorso = pierBoy.getObjectByName('torso');
 pierTorso.rotation.x = 0.22;             /* bowed, settled, done walking */
-var pierHead = pierTorso.children[3];
+var pierHead = pierBoy.getObjectByName('head');
 pierHead.rotation.x = 0.42;
+var pierRig = {
+  torso:pierTorso, head:pierHead,
+  chest:pierBoy.getObjectByName('chest'),
+  armL:pierBoy.getObjectByName('armL'), armR:pierBoy.getObjectByName('armR'),
+  eyes:[pierBoy.getObjectByName('eyeL'), pierBoy.getObjectByName('eyeR')]
+};
+if(pierRig.chest){
+  pierRig.chest.userData.bsx = pierRig.chest.scale.x;
+  pierRig.chest.userData.bsz = pierRig.chest.scale.z;
+}
+[pierRig.armL, pierRig.armR].forEach(function(a){
+  if(a) a.userData.baseY = a.position.y;
+});
+pierHead.userData.baseY = pierHead.position.y;
+pierRig.eyes.forEach(function(e){ if(e) e.userData.bs = e.scale.y; });
 
 /* soft contact shadows under the people and benches — they stretch
    away from whichever light is up (sun ahead-left, moon ahead-right),
@@ -1648,6 +2055,8 @@ var standBlob = blobShadow(world, 1.4, 1.9);
 var benchBlob = blobShadow(world, 3.0, 2.1);
 benchBlob.position.set(-1.5, 0.1, 3.35); benchBlob.rotation.y = 0.3;
 benchBlob.material.opacity = 0.3;
+var girlContact = blobShadow(world, 0.95, 1.15);
+var standContact = blobShadow(world, 1.0, 1.2);
 var pierBenchBlob = blobShadow(world, 3.0, 2.1);
 pierBenchBlob.position.set(0.25, 0.47, -94.4);
 pierBenchBlob.material.opacity = 0.28;
@@ -1670,6 +2079,18 @@ function groundY(x, z){
    instanced (one draw call each), placed logically: petals gather
    under trees and across the courtyard, tufts and pebbles hug the
    path edges and shore, never the walking line or the text zone. */
+/* every stretch of ground either character actually walks: the path,
+   her slip around the archway pillar, the courtyard routes, his
+   diagonal entry onto the pier, and the pier itself. Dressing that
+   could trip a foot (pebbles, tufts) is never placed inside it. */
+function inWalkLine(x, z){
+  if(z < 11 && z > -53 && Math.abs(x) < 2.1) return true;          /* path */
+  if(z <= -44 && z > -54 && x > 1.5 && x < 4.8) return true;       /* archway slip */
+  if(z <= -52 && z > -73.5 && x > -1.7 && x < 5.0) return true;    /* courtyard */
+  if(z <= -71 && z > -83 && x > -0.6 && x < 5.2) return true;      /* pier entry */
+  if(z <= -73 && Math.abs(x) < 2.1) return true;                   /* pier walkway */
+  return false;
+}
 var _dummy = new THREE.Object3D();
 var _col = new THREE.Color();
 /* fallen petals */
@@ -1740,7 +2161,7 @@ var grassTimeUni = { value:0 };
       x = t.x + Math.cos(a)*rr; z = t.z + Math.sin(a)*rr;
     } else { x = (rnd() < 0.5 ? -1 : 1) * (2.6 + rnd()*4.5); z = -71 - rnd()*6; }
     if(Math.abs(x) < 9.8 && z < -52.5 && z > -73.5) continue;  /* not on courtyard stone */
-    if(Math.abs(x) < 2.0) continue;                            /* never in the walking line */
+    if(inWalkLine(x, z)) continue;                             /* never in the walking line */
     _dummy.position.set(x, Math.max(groundY(x, z), 0) - 0.02, z);
     _dummy.rotation.set(0, rnd()*Math.PI, 0);
     var sc = 0.7 + rnd()*0.95;
@@ -1761,10 +2182,14 @@ var grassTimeUni = { value:0 };
     new THREE.MeshStandardMaterial({ roughness:0.95, flatShading:true }), 150);
   var greys = [0x9a8f80, 0x7d7264, 0xb2a48e, 0x6e6254, 0xc0b098];
   for(var i=0;i<150;i++){
-    var x, z, roll = rnd();
-    if(roll < 0.5){ x = (rnd() < 0.5 ? -1 : 1) * (1.9 + rnd()*1.6); z = 9 - rnd()*62; }
-    else if(roll < 0.75){ x = (rnd()-0.5)*17; z = -54 - rnd()*17; }
-    else { x = (rnd() < 0.5 ? -1 : 1) * (2.3 + rnd()*3.4); z = -75 - rnd()*21; }
+    var x, z, roll = rnd(), tries = 0;
+    do {
+      roll = rnd();
+      if(roll < 0.5){ x = (rnd() < 0.5 ? -1 : 1) * (2.15 + rnd()*1.6); z = 9 - rnd()*62; }
+      else if(roll < 0.75){ x = (rnd()-0.5)*17; z = -54 - rnd()*17; }
+      else { x = (rnd() < 0.5 ? -1 : 1) * (2.6 + rnd()*3.4); z = -75 - rnd()*21; }
+    } while(inWalkLine(x, z) && ++tries < 24);
+    if(inWalkLine(x, z)){ x = -6.5 - rnd()*2; z = -20 - rnd()*30; }  /* safe verge */
     var onStone = Math.abs(x) < 9.5 && z < -53.6 && z > -72.6;
     _dummy.position.set(x, (onStone ? 0.17 : Math.max(groundY(x, z), 0) + 0.03), z);
     _dummy.rotation.set(rnd()*3, rnd()*3, rnd()*3);
@@ -1785,7 +2210,7 @@ var grassTimeUni = { value:0 };
   for(var z=10.5; z>=-52 && i<96; z-=1.38){
     [-1, 1].forEach(function(side){
       if(i >= 96) return;
-      _dummy.position.set(side * (1.88 + (rnd()-0.5)*0.14), 0.07,
+      _dummy.position.set(side * (2.08 + (rnd()-0.5)*0.14), 0.07,
                           z + (rnd()-0.5)*0.3);
       _dummy.rotation.set((rnd()-0.5)*0.16, (rnd()-0.5)*0.7, (rnd()-0.5)*0.16);
       var sc = 0.8 + rnd()*0.55;
@@ -2204,6 +2629,8 @@ function refreshLabels(){
   $('syncVal').textContent = (state.syncOffset > 0 ? '+' : '') + state.syncOffset.toFixed(1) + 's';
   $('zoomVal').textContent = Math.round(state.zoom*100) + '%';
   $('lyricVal').textContent = Math.round(state.lyricSize*100) + '%';
+  $('textYVal').textContent = (state.textY > 0 ? '+' : '') + state.textY + '%' +
+    (state.textY === 0 ? ' (default)' : state.textY > 0 ? ' upar' : ' neeche');
   $('duskVal').textContent = Math.round(state.dusk*100) + '%';
   scrub.max = total();
 }
@@ -2274,6 +2701,7 @@ $('syncOffset').addEventListener('input', function(e){
 });
 $('zoom').addEventListener('input', function(e){ state.zoom = parseFloat(e.target.value); refreshLabels(); });
 $('lyricSize').addEventListener('input', function(e){ state.lyricSize = parseFloat(e.target.value); refreshLabels(); });
+$('textY').addEventListener('input', function(e){ state.textY = parseFloat(e.target.value); refreshLabels(); });
 $('dusk').addEventListener('input', function(e){ state.dusk = parseFloat(e.target.value); refreshLabels(); });
 $('dressColor').addEventListener('input', function(e){ dressMat.color.set(e.target.value); });
 $('scarfColor').addEventListener('input', function(e){ scarfMat.color.set(e.target.value); });
@@ -2430,6 +2858,8 @@ function buildGithubHtml(){
     clone.querySelectorAll('#toggleSeg button').forEach(function(b){
       b.setAttribute('aria-pressed', 'true');
     });
+    var ty = clone.querySelector('#textY');
+    if(ty) ty.setAttribute('value', '0');
     var sc = clone.querySelector('#scrub');
     sc.setAttribute('value', '0'); sc.setAttribute('max', '20');
     var au = clone.querySelector('#audioEl');
@@ -3062,6 +3492,18 @@ function tick(dt){
   if(nearLamp) lampLight.position.set(nearLamp.x, nearLamp.y, nearLamp.z);
   bounceLight.position.set(_look.x, 2.7, _look.z + 1.6);
   bounceLight.intensity = p.lamp * lerp(0.9, 3.6, duskAmt);
+  /* character rim: warm lantern edge at dusk, cool moon edge at
+     night, always tracing the silhouette off the dark background */
+  camera.getWorldDirection(_fwd);
+  rimLight.position.set(_look.x + _fwd.x * 16 + 6, 9, _look.z + _fwd.z * 16);
+  rimLight.target.position.set(_look.x, 1.4, _look.z);
+  rimLight.intensity = lerp(0.5, 1.5, duskAmt);
+  rimLight.color.lerpColors(RIM_WARM, RIM_COOL, moonLightAmt);
+  var rimAmt = lerp(0.55, 1.5, duskAmt);
+  charRimMats.forEach(function(m){
+    m.userData.rim.color.value.copy(rimLight.color);
+    m.userData.rim.strength.value = m.userData.rimBase * rimAmt;
+  });
   poolMat.opacity = lerp(0.14, 0.5, duskAmt);
   sunGroup.position.set(camera.position.x - 15 - land * 4,
                         lerp(7.5, -9, Math.pow(duskAmt, 1.4)),
@@ -3164,9 +3606,17 @@ function tick(dt){
                                 safeH / Math.max(0.01, wordLineH));
   camera.getWorldDirection(_fwd);
   _up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  /* text upar-neeche: the user's alignment shift rides on the default
+     upper-middle placement, clamped so even the longest two-row line
+     at +20% / -20% stays inside the frame's safe margin */
+  var textHalfH = wordLineH * wScale / 2;
+  var textMaxOff = visH / 2 - textHalfH - visH * 0.045;
+  var textOff = clamp(
+    visH * ((state.orient === 'landscape' ? 0.23 : 0.26) + state.textY / 100),
+    -textMaxOff, textMaxOff);
   wordGroup.position.copy(camera.position)
     .addScaledVector(_fwd, WORD_DIST)
-    .addScaledVector(_up, visH * (state.orient === 'landscape' ? 0.23 : 0.26));
+    .addScaledVector(_up, textOff);
   wordGroup.quaternion.copy(camera.quaternion);
   wordGroup.scale.setScalar(Math.max(0.01, wScale));
   wordMeshes.forEach(function(m, i){
@@ -3199,16 +3649,30 @@ function tick(dt){
      of snapping when she starts, stops at the archway, or fades */
   girlWalkSm += (walkAmt - girlWalkSm) * Math.min(1, dt * 5.5);
   var walking = girlWalkSm > 0.05;
-  var stride = st * 4.8;   /* feet tied to the timeline, not wall clock */
+  /* stride phase advances with the ground she actually covers, at
+     her step length — feet plant and lift with the path instead of
+     sliding over it, and speed changes never jump the legs */
+  if(girlPrevPos){
+    var gDist = Math.hypot(girlX - girlPrevPos.x, girlZ - girlPrevPos.z);
+    if(gDist < 1.2) girlPhase += gDist * Math.PI / 0.95;
+  }
+  var stride = girlPhase;
   girl.position.set(girlX,
-    groundY(girlX, girlZ) + 0.045 +
-    (walking ? Math.abs(Math.sin(stride)) * 0.07 * girlWalkSm
-             : Math.sin(elapsed * 1.6) * 0.015),
+    groundY(girlX, girlZ) + 0.04 +
+    (walking ? Math.abs(Math.sin(stride)) * 0.055 * girlWalkSm
+             : Math.sin(elapsed * 1.6) * 0.012),
     girlZ);
   girl.rotation.y = state.drift ? p.girlRot : -0.6;
-  girl.rotation.z = Math.sin(stride) * 0.032 * girlWalkSm;   /* hip sway */
+  girl.rotation.z = Math.sin(stride) * 0.03 * girlWalkSm;   /* hip sway */
+  /* idle weight shifting when she stands, breathing and blinking always */
+  var girlIdle = 1 - clamp(girlWalkSm, 0, 1);
+  girlBody.position.x = Math.sin(elapsed * 0.55) * 0.035 * girlIdle;
+  girlBody.rotation.z = Math.sin(elapsed * 0.55 + 0.6) * 0.022 * girlIdle;
+  girlBody.rotation.x = girlWalkSm * 0.045;                 /* walk lean */
+  applyIdle(girlRig, 0.8, girlO);
   girl.visible = girlO > 0.01;
   girlMats.forEach(function(m){ m.opacity = girlO; });
+  blushMatG.opacity = 0.45 * girlO;
   var swing = Math.sin(stride) * 0.52 * girlWalkSm;
   girlFeet[0].rotation.x = swing; girlFeet[1].rotation.x = -swing;
   /* knees fold as each leg swings through, straighten as it plants */
@@ -3225,15 +3689,22 @@ function tick(dt){
     -0.22 + Math.sin(stride - 0.7) * 0.3 * girlWalkSm - archStop * 0.55;
   girlArmL.rotation.z = -0.18 - archStop * 0.3;
   girlArmR.rotation.z = 0.18 + archStop * 0.3;
-  girlHead.rotation.y = lerp(0.45, 0, clamp(girlWalkSm, 0, 1)) * (1 - archStop);
+  var glanceCyc = (elapsed + 2.2) % 8.5;
+  var glance = smooth(glanceCyc / 0.7) * (1 - smooth((glanceCyc - 1.5) / 0.8));
+  girlHead.rotation.y = (lerp(0.45, 0, clamp(girlWalkSm, 0, 1)) +
+    glance * 0.62 * clamp(girlWalkSm, 0, 1) +          /* glance back at him */
+    Math.sin(elapsed * 0.4) * 0.16 * girlIdle) * (1 - archStop);
   girlHead.rotation.x = archStop * 0.16 +    /* stopped, facing him, head down */
-    Math.sin(stride * 2) * 0.028 * girlWalkSm;
+    Math.sin(stride * 2) * 0.026 * girlWalkSm +
+    Math.sin(elapsed * 0.62) * 0.03 * girlIdle;
+  girlHead.rotation.z = Math.sin(elapsed * 0.5 + 1) * 0.035 * girlIdle +
+    glance * 0.06;
   /* --- cloth: scarf chain + dress hem, lagging behind her --- */
   if(!girlPrevPos) girlPrevPos = girl.position.clone();
   var jump = girl.position.distanceTo(girlPrevPos);
   if(jump > 2.5){                              /* seek/preset teleport */
     scarfState.forEach(function(cs, i){
-      cs.p.set(0, 1.8 - i*0.035, -0.33 - i*0.2); cs.v.set(0,0,0);
+      cs.p.set(0, 2.0 - i*0.04, -0.33 - i*0.2); cs.v.set(0,0,0);
     });
     girlVelSm.set(0,0,0);
   } else if(dt > 0.0001){
@@ -3251,11 +3722,11 @@ function tick(dt){
   var localVz = sinRy * girlVelSm.x + cosRy * girlVelSm.z;
   var wind = 0.4 + 0.28 * Math.sin(elapsed * 0.9) + girlWalkSm * 0.55;
   var cdt = Math.min(dt, 0.033);
-  var anchorX = 0, anchorY = 1.84, anchorZ = -0.28;
+  var anchorX = 0, anchorY = 2.04, anchorZ = -0.28;
   scarfTail.forEach(function(seg, i){
     var cs = scarfState[i];
     var restX = Math.sin(elapsed * 2.4 - i * 0.8) * 0.05 * wind * (1 + i * 0.3);
-    var restY = 1.8 - i * 0.035 + wind * 0.028 * i +
+    var restY = 2.0 - i * 0.04 + wind * 0.028 * i +
                 Math.sin(elapsed * 3.0 - i * 0.65) * 0.03 * wind;
     var restZ = -0.33 - i * 0.2 - wind * 0.02 * i;
     var k = lerp(30, 10, i / 6);
@@ -3287,14 +3758,33 @@ function tick(dt){
       Math.sin(elapsed * 3.2 - hs.ang * 2) * 0.055 * (0.4 + wind) +
       Math.sin(stride * 2 - 1) * 0.07 * girlWalkSm * Math.cos(hs.ang);
   });
+  /* hair sways a beat behind her steps and lifts in the wind */
+  if(girlHairBack){
+    girlHairBack.rotation.x = 0.06 + hemSway * 0.22 +
+      Math.sin(elapsed * 2.1) * 0.035 * wind +
+      Math.sin(stride * 2 - 1.4) * 0.05 * girlWalkSm -
+      clamp(-localVz, -1, 1) * 0.05;
+    girlHairBack.rotation.z = Math.sin(elapsed * 1.6 + 0.7) * 0.045 * wind +
+      Math.sin(stride - 0.9) * 0.04 * girlWalkSm;
+  }
+  girlHairLocks.forEach(function(lock, li){
+    lock.rotation.x = Math.sin(elapsed * 2.6 + li * 1.9) * 0.07 * wind +
+      Math.sin(stride * 2 - 1.1 + li * 0.6) * 0.08 * girlWalkSm;
+    lock.rotation.z = (li === 0 ? -1 : 1) *
+      (0.04 + Math.sin(elapsed * 1.9 + li) * 0.04 * wind);
+  });
 
   /* ---- him seated (bench) crossfading with him on foot ---- */
   boy.visible = p.seatedO > 0.01;
   seatedMats.forEach(function(m){ m.opacity = p.seatedO; });
   var bowAmt = clamp((3.4 - girlZ) / 14, 0, 1);
   boyTorso.rotation.x = 0.06 + bowAmt * 0.16 + Math.sin(elapsed * 1.3) * 0.012;
-  boyHead.rotation.x = 0.14 + bowAmt * 0.3;
-  boyHead.rotation.y = lerp(0.42, 0.1, bowAmt);
+  boyTorso.rotation.z = Math.sin(elapsed * 0.45) * 0.02;   /* weight shifting */
+  boyHead.rotation.x = 0.14 + bowAmt * 0.3 + Math.sin(elapsed * 0.58) * 0.025;
+  boyHead.rotation.y = lerp(0.42, 0.1, bowAmt) +
+    Math.sin(elapsed * 0.33) * 0.09 * (1 - bowAmt * 0.6);
+  boyHead.rotation.z = Math.sin(elapsed * 0.47 + 2) * 0.03;
+  applyIdle(boyRig, 2.1, p.seatedO);
   boyArmL.rotation.x = -0.55 + Math.sin(elapsed * 1.3) * 0.02;
   boyArmR.rotation.x = -0.55 + Math.cos(elapsed * 1.3) * 0.02;
   boyArmL.userData.fore.rotation.x = -0.38 + Math.sin(elapsed * 1.3 - 0.6) * 0.03;
@@ -3307,13 +3797,24 @@ function tick(dt){
     standZ = clamp(standZ, -47.5, -47.15);   /* planted in the archway */
   standWalkSm += (p.standWalk - standWalkSm) * Math.min(1, dt * 5.5);
   var standWalking = standWalkSm > 0.05;
-  var sStride = st * 4.6;
+  if(standPrevPos){
+    var sDist = Math.hypot(standX - standPrevPos.x, standZ - standPrevPos.z);
+    if(sDist < 1.2) standPhase += sDist * Math.PI / 1.05;
+  } else standPrevPos = new THREE.Vector3(standX, 0, standZ);
+  standPrevPos.set(standX, 0, standZ);
+  var sStride = standPhase;
   boyStand.position.set(standX,
     groundY(standX, standZ) + 0.01 +
-    (standWalking ? Math.abs(Math.sin(sStride)) * 0.06 * standWalkSm : 0),
+    (standWalking ? Math.abs(Math.sin(sStride)) * 0.05 * standWalkSm
+                  : Math.sin(elapsed * 1.45 + 2.1) * 0.008),
     standZ);
   boyStand.rotation.y = p.standRot;
-  boyStand.rotation.z = Math.sin(sStride) * 0.028 * standWalkSm;
+  boyStand.rotation.z = Math.sin(sStride) * 0.026 * standWalkSm;
+  var standIdle = 1 - clamp(standWalkSm, 0, 1);
+  standRig.group.position.x = Math.sin(elapsed * 0.5 + 1.4) * 0.04 * standIdle;
+  standRig.group.rotation.z = Math.sin(elapsed * 0.5 + 2.0) * 0.02 * standIdle;
+  standRig.group.rotation.x = standWalkSm * 0.04;
+  applyIdle(standRig, 3.4, p.standO);
   var sSwing = Math.sin(sStride) * 0.48 * standWalkSm;
   /* he sits on the pier bench at the end and stays there */
   pierBoy.visible = p.pierSeatedO > 0.01;
@@ -3338,8 +3839,23 @@ function tick(dt){
   standArmR.userData.fore.rotation.z = -spread * 0.3;
   standTorso.rotation.x = 0.04 + clamp((duskAmt - 0.7) * 1.4, 0, 1) * 0.14;
   standTorso.rotation.y = sSwing * 0.16 * (1 - spread);  /* counter-rotation */
-  standHead.rotation.x = 0.08 + clamp((duskAmt - 0.65) * 1.6, 0, 1) * 0.3;
-  standHead.rotation.y = Math.sin(elapsed * 0.35) * 0.14 * (1 - spread);
+  standTorso.rotation.z = Math.sin(elapsed * 0.5 + 0.8) * 0.018 * standIdle;
+  standHead.rotation.x = 0.08 + clamp((duskAmt - 0.65) * 1.6, 0, 1) * 0.3 +
+    Math.sin(sStride * 2) * 0.024 * standWalkSm;
+  /* his gaze stays on her: small searching turns while he follows,
+     locked straight at her while he blocks the archway */
+  standHead.rotation.y = Math.sin(elapsed * 0.35) * 0.14 * (1 - spread) +
+    Math.sin(elapsed * 0.9 + 1) * 0.05 * standIdle * (1 - spread);
+  standHead.rotation.z = Math.sin(elapsed * 0.44) * 0.028 * standIdle;
+  /* pier ending: seated, breathing, blinking, head slowly settling */
+  if(p.pierSeatedO > 0.01){
+    pierTorso.rotation.x = 0.22 + Math.sin(elapsed * 1.25) * 0.014;
+    pierTorso.rotation.z = Math.sin(elapsed * 0.4 + 1) * 0.018;
+    pierHead.rotation.x = 0.42 + Math.sin(elapsed * 0.52) * 0.03;
+    pierHead.rotation.y = Math.sin(elapsed * 0.27) * 0.1;
+    pierHead.rotation.z = Math.sin(elapsed * 0.43 + 2.4) * 0.03;
+    applyIdle(pierRig, 4.6, p.pierSeatedO);
+  }
 
   /* contact shadows stretch away from the sun (ahead-left) and swing
      round as the moon (ahead-right) takes over */
@@ -3350,14 +3866,22 @@ function tick(dt){
     groundY(girlX, girlZ) + 0.1, girlZ + 0.45 * shadowLen);
   girlBlob.rotation.y = shadowAng;
   girlBlob.scale.set(1.35, 1, 1.6 + shadowLen * 0.8);
-  girlBlob.material.opacity = 0.4 * girlO;
+  girlBlob.material.opacity = 0.42 * girlO;
   girlBlob.visible = girlO > 0.01;
+  girlContact.position.set(girlX, groundY(girlX, girlZ) + 0.115, girlZ);
+  girlContact.scale.set(0.95, 1, 1.15 + Math.abs(Math.sin(stride)) * 0.18 * girlWalkSm);
+  girlContact.material.opacity = 0.58 * girlO;
+  girlContact.visible = girlO > 0.01;
   standBlob.position.set(standX + shadowDirX * shadowLen,
     groundY(standX, standZ) + 0.1, standZ + 0.45 * shadowLen);
   standBlob.rotation.y = shadowAng;
   standBlob.scale.set(1.35, 1, 1.6 + shadowLen * 0.8);
-  standBlob.material.opacity = 0.4 * p.standO;
+  standBlob.material.opacity = 0.42 * p.standO;
   standBlob.visible = p.standO > 0.01;
+  standContact.position.set(standX, groundY(standX, standZ) + 0.115, standZ);
+  standContact.scale.set(1.0, 1, 1.2 + Math.abs(Math.sin(sStride)) * 0.2 * standWalkSm);
+  standContact.material.opacity = 0.58 * p.standO;
+  standContact.visible = p.standO > 0.01;
 
   /* ---- petals, sparkles, lanterns ---- */
   petalGroup.position.set(camera.position.x * 0.6, 0, camera.position.z - 7);
