@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Kyun Nhi Yaara — Voxel Lyric Player</title>
+<title>Songs by Ahuja — Kyu nhi yara</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -162,6 +162,7 @@
                background:var(--panel2); font-weight:600; }
   .seg button[aria-pressed="true"]{ background:rgba(255,180,84,.22); border-color:var(--amber); color:#ffd9a0; }
   .colors{ display:flex; gap:18px; flex-wrap:wrap; }
+  .colors.spirit-on .girl-color{ opacity:.45; }   /* dress/scarf rang yaad-mode mein soye rehte hain */
   .colorfield{ display:flex; flex-direction:column; gap:7px; font-size:14.5px; font-weight:600; color:var(--muted); }
   .colorfield input[type="color"]{
     width:64px; height:46px; border:1px solid var(--line); border-radius:12px;
@@ -180,6 +181,95 @@
   .status{ color:var(--mint); font-size:14.5px; min-height:22px; margin:12px 0 0; line-height:1.45; }
   .status.warn{ color:#ffb3c0; }
   .foot{ color:var(--muted); font-size:14px; line-height:1.6; margin:2px 2px 0; }
+  /* ---------- locked public face (share page) ----------
+     Visitors see only the scene, the song title, Play/Pause, restart,
+     portrait/landscape and fullscreen. Every editor option lives
+     behind the admin PIN; body.locked is the default on load. */
+  body.locked .editor{ display:none; }
+  body.locked .wrap{ grid-template-columns:minmax(0,1fr); max-width:1180px; }
+  body.locked .stagecol{ position:static; margin:0 auto;
+    width:min(480px, 100%, calc((100svh - 255px) * 9 / 16));
+    min-width:min(300px, 100%); }
+  body.locked .stage{ width:100%; }
+  body.landscape.locked .stagecol{ width:min(100%,1040px); }
+  body.landscape.locked .stage{ width:min(100%, calc((100svh - 250px) * 16 / 9)); }
+  body.locked #scrub, body.locked #markers, body.locked .time,
+  body.locked .scenetag{ display:none; }
+  .pubtitle{ display:none; text-align:center; margin:0 0 14px; }
+  body.locked .pubtitle{ display:block; }
+  .pubtitle .t{ font-family:"Baloo 2","Hind",sans-serif; font-weight:800;
+    font-size:clamp(26px,5vw,36px); line-height:1.15; }
+  .pubtitle .t .glow{ color:var(--amber); text-shadow:0 0 24px rgba(255,160,70,.5); }
+  .pubtitle .a{ color:var(--muted); font-size:14.5px; margin-top:2px; }
+  .pubtitle .brand{ color:var(--amber); font-family:"Baloo 2","Hind",sans-serif;
+    font-weight:700; font-size:14px; letter-spacing:.14em; text-transform:uppercase;
+    margin-bottom:3px; }
+  /* current grief stage — one small quiet label, bottom-left of the
+     frame, clear of the lyric boards in the middle */
+  .stagetag{
+    position:absolute; bottom:14px; left:14px; pointer-events:none;
+    max-width:calc(100% - 28px); white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; font-size:12px; font-weight:600; color:#ffe9c9;
+    background:rgba(10,14,38,.45); border:1px solid rgba(255,255,255,.14);
+    padding:5px 11px; border-radius:999px; backdrop-filter:blur(6px);
+    opacity:0; transition:opacity .6s ease;
+  }
+  .stagetag.on{ opacity:1; }
+  /* ---------- five stages of grief, below the player ---------- */
+  .grief{ grid-column:1 / -1; width:min(680px,100%); margin:6px auto 0; }
+  .grief h2{ font-family:"Baloo 2","Hind",sans-serif; font-weight:800;
+    font-size:clamp(22px,3.4vw,30px); margin:0 0 6px; text-align:center; }
+  .grief h2 .glow{ color:var(--amber); text-shadow:0 0 24px rgba(255,160,70,.45); }
+  .grief .intro{ color:var(--muted); text-align:center; margin:0 auto 22px;
+    max-width:52ch; line-height:1.6; font-size:15.5px; }
+  .stage-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 20px; margin-bottom:14px;
+    transition:border-color .6s ease, box-shadow .6s ease;
+  }
+  .stage-card.active{ border-color:rgba(255,180,84,.75);
+    box-shadow:0 0 0 1px rgba(255,180,84,.35), 0 10px 34px rgba(255,140,60,.14); }
+  .stage-card .no{ color:var(--amber); font-family:"Baloo 2","Hind",sans-serif;
+    font-weight:800; font-size:13px; letter-spacing:.12em; text-transform:uppercase; }
+  .stage-card h3{ font-family:"Baloo 2","Hind",sans-serif; font-size:20px;
+    margin:2px 0 6px; font-weight:700; }
+  .stage-card h3 span{ color:var(--muted); font-weight:600; font-size:16px; }
+  .stage-card .lyric{ color:#ffd9a0; font-style:italic; margin:0 0 8px;
+    line-height:1.55; font-size:15.5px; }
+  .stage-card p:last-child{ color:var(--muted); margin:0; line-height:1.65; font-size:15.5px; }
+  .pubstatus{ color:#ffb3c0; font-size:14.5px; line-height:1.45; margin:10px 0 0; }
+  .pubstatus:empty{ display:none; }
+  .lockbtn{
+    position:fixed; right:14px; z-index:40;
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    min-height:40px; padding:8px 14px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.22); color:var(--muted);
+    background:rgba(13,18,46,.72); backdrop-filter:blur(8px);
+    font-size:13.5px; font-weight:700; font-family:"Baloo 2","Hind",sans-serif;
+  }
+  .lockbtn:hover{ color:var(--text); border-color:rgba(255,180,84,.65); }
+  .pinwrap{ position:fixed; inset:0; z-index:60; display:none;
+    place-items:center; padding:18px; background:rgba(6,8,26,.66);
+    backdrop-filter:blur(6px); }
+  .pinwrap.open{ display:grid; }
+  .pincard{ width:min(340px,100%); background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); padding:22px; text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.55); }
+  .pincard h2{ font-family:"Baloo 2","Hind",sans-serif; margin:0 0 4px; font-size:20px; }
+  .pincard p{ color:var(--muted); font-size:14px; margin:0 0 14px; line-height:1.5; }
+  .pincard input{
+    width:100%; min-height:52px; border-radius:13px; border:1px solid var(--line);
+    background:#0d1433; text-align:center; font-size:24px; font-weight:700;
+    letter-spacing:.45em; padding-left:.45em; font-variant-numeric:tabular-nums;
+  }
+  .pinerr{ color:#ffb3c0; font-size:14px; min-height:20px; margin:10px 0 0; }
+  .pincard .btnrow{ justify-content:center; margin-top:12px; }
+  .pincard.shake{ animation:pinshake .4s ease; }
+  @keyframes pinshake{ 20%{transform:translateX(-7px)} 45%{transform:translateX(6px)}
+    70%{transform:translateX(-4px)} 90%{transform:translateX(2px)} }
+  .pininput{ min-height:46px; width:150px; border-radius:12px; border:1px solid var(--line);
+    background:#0d1433; padding:8px 12px; font-size:17px; font-weight:700;
+    letter-spacing:.3em; font-variant-numeric:tabular-nums; }
   .errbox{ display:none; position:fixed; left:14px; right:14px; bottom:14px; z-index:50;
            background:#4a0f1e; border:1px solid #ff7a9e; color:#ffe3ea; border-radius:14px;
            padding:13px 16px; font-size:14.5px; line-height:1.45; }
@@ -207,16 +297,23 @@
     body.landscape .markers button{ min-height:34px; padding:4px 11px; }
     body.landscape .scenetag{ top:10px; left:10px; font-size:11.5px; }
   }
-  @media (prefers-reduced-motion: reduce){ .bigplay, .recbadge i{ transition:none; animation:none; } }
+  @media (prefers-reduced-motion: reduce){ .bigplay, .recbadge i{ transition:none; animation:none; }
+    .pincard.shake{ animation:none; } }
 </style>
 </head>
-<body>
+<body class="locked">
 <main class="wrap">
   <section class="stagecol" aria-label="Player">
+    <div class="pubtitle">
+      <div class="brand">Songs by Ahuja</div>
+      <div class="t">Kyu nhi <span class="glow">yara</span></div>
+      <div class="a">क्यों नहीं यारा · Ansh Ahuja</div>
+    </div>
     <div class="stage" id="stage">
-      <div class="scenetag" id="sceneTag">🎬 Chorus — courtyard</div>
+      <div class="scenetag" id="sceneTag">🎬 Bench — blue hour</div>
       <div class="recbadge" id="recBadge"><i></i>REC</div>
       <button class="bigplay" id="bigPlay" aria-label="Gaana aur duniya chalao">▶</button>
+      <div class="stagetag" id="stageTag"></div>
       <div class="caption" id="caption" aria-live="polite"></div>
       <div class="loopfade" id="loopFade"></div>
     </div>
@@ -231,6 +328,7 @@
         <button class="tbtn" id="fsBtn" aria-label="Fullscreen" title="Fullscreen">⛶</button>
         <span class="time" id="timeLabel">0.0 / 0.0s</span>
       </div>
+      <p class="pubstatus" id="pubStatus" role="status"></p>
       <input type="range" id="scrub" min="0" max="20" step="0.01" value="0" aria-label="Timeline — aage peeche karo">
       <div class="markers" id="markers"></div>
     </div>
@@ -248,6 +346,22 @@
     chalte gaane mein bhi badal sakte ho, sync nahi tootega.</p>
 
     <div class="card">
+      <h2>Admin 🔓</h2>
+      <p class="hint">Page share karne par sabko sirf gaana dikhta hai — <b>Poora gaana</b>
+      default chalta hai, aur ye saare options PIN ke peeche band rehte hain.
+      Unlock sirf isi session ke liye rehta hai; link kholne wale ko hamesha locked milega.
+      Ye ek simple lock hai sharing ke liye, asal security nahi — page ka code
+      dekhne wala PIN dhoondh sakta hai.</p>
+      <div class="btnrow">
+        <input class="pininput" id="newPin" type="password" inputmode="numeric"
+               autocomplete="off" maxlength="8" placeholder="Naya PIN" aria-label="Naya admin PIN, 4 se 8 ank">
+        <button class="btn" id="changePinBtn" type="button">PIN badlo</button>
+        <button class="btn" id="lockNowBtn" type="button">🔒 Lock karo</button>
+      </div>
+      <p class="status" id="adminStatus" role="status"></p>
+    </div>
+
+    <div class="card">
       <h2>Kaunsa hissa chaley?</h2>
       <p class="hint">Chorus reel ke liye hai (1:19 se) — courtyard mein ghoomta camera,
       pankhudiyan aur bade chamakte shabd, aur aakhir mein frame settle hokar ruk jayega.
@@ -255,8 +369,8 @@
       hi khatm hoga — wapas shuru par nahi jayega, dobara dekhna ho to Play dabana.
       Har shabd ki timing gaane ki awaaz se naapi hui hai — andaza nahi hai.</p>
       <div class="presets" id="presets">
-        <button class="chip active" data-preset="chorus">🌇 Chorus (reel)</button>
-        <button class="chip" data-preset="full">🎧 Poora gaana</button>
+        <button class="chip" data-preset="chorus">🌇 Chorus (reel)</button>
+        <button class="chip active" data-preset="full">🎧 Poora gaana</button>
       </div>
     </div>
 
@@ -287,7 +401,7 @@
       <p class="hint">Sab live hai — ghumao aur stage par dekho. Shabdon ka size kitna bhi badhao,
       woh frame ke margin se bahar nahi jayenge. <b>Text upar-neeche</b> slider se saara text
       frame mein thoda upar ya neeche sarka sakte ho — dono orientation mein aur download
-      hone wali video mein bhi wahi alignment rahegi, aur text margin ke andar hi rahega.</p>
+      hone wali video mein bhi wahi alignment rahegi, aur text margin ke andar hi rahega. <b>Yaad wali ladki</b> on hai to woh chaandni jaisi chamakti hui yaad ban jaati hai — safed roshni, pairon ke neeche ujala — aur ladka asal khada rehta hai; band karo to uski dress/scarf ke rang wapas aa jayenge.</p>
       <div class="grid2">
         <div class="field">
           <label for="zoom">Zoom <span class="val" id="zoomVal"></span></label>
@@ -312,18 +426,19 @@
           margin ke andar rehta hai.</p>
         </div>
       </div>
-      <div class="colors" style="margin-top:14px">
-        <label class="colorfield">Uski dress
+      <div class="colors spirit-on" id="girlColors" style="margin-top:14px">
+        <label class="colorfield girl-color">Uski dress
           <input type="color" id="dressColor" value="#e2543e"></label>
-        <label class="colorfield">Uska scarf
+        <label class="colorfield girl-color">Uska scarf
           <input type="color" id="scarfColor" value="#ffb454"></label>
-        <label class="colorfield">Uski vest (ladka)
-          <input type="color" id="vestColor" value="#2e6f6a"></label>
+        <label class="colorfield">Uske suspenders (ladka)
+          <input type="color" id="vestColor" value="#262b42"></label>
       </div>
       <div class="seg" style="margin-top:16px" id="toggleSeg">
         <button data-toggle="petals" aria-pressed="true">🌸 Pankhudiyan</button>
         <button data-toggle="stars" aria-pressed="true">✨ Taare</button>
         <button data-toggle="drift" aria-pressed="true">🚶‍♀️ Uska door jaana</button>
+        <button data-toggle="spirit" aria-pressed="true">🕊️ Yaad wali ladki</button>
       </div>
     </div>
 
@@ -371,7 +486,78 @@
     Archway par woh raasta rokega to woh wahin ruk jayegi; aakhir mein woh pier ki bench par
     baithkar wahin thama rahega — loop apne aap dobara shuru nahi hoga.</p>
   </section>
+
+  <section class="grief" aria-label="Kyu nhi yara — paanch marhale">
+    <h2>Ek gaana, <span class="glow">paanch marhale</span></h2>
+    <p class="intro">“Kyu nhi yara” sirf ek judai ka gaana nahi hai. Ye usi safar ki
+    kahani hai jisse har koi guzarta hai jab koi apna door chala jata hai —
+    grief ke paanch marhale, ek-ek karke, gaane ke saath.</p>
+
+    <article class="stage-card" data-stage="0">
+      <div class="no">Marhala 1</div>
+      <h3>Denial <span>· Inkaar</span></h3>
+      <p class="lyric">“Dekha tujhe, bas dekhta raha / Na paa paaya, na chhod paaya /
+      Waqt tham sa gaya tha wahin”</p>
+      <p>Woh bench par jama baitha hai, jaise waqt wahin ruk gaya ho. Woh saamne hai —
+      par asal mein nahi, sirf ek chamakti hui yaad hai. Dil maan-ne ko taiyaar hi nahi
+      ki woh ja chuki hai.</p>
+    </article>
+
+    <article class="stage-card" data-stage="1">
+      <div class="no">Marhala 2</div>
+      <h3>Anger <span>· Gussa</span></h3>
+      <p class="lyric">“Kyun dikhaya raasta jab saath chalna na tha /
+      Meri kamiyaan gina ke tera jaana banta na tha”</p>
+      <p>Ab sawaal uthte hain, aur unke saath gussa. Jab saath chalna hi nahi tha to
+      raasta kyun dikhaya? Woh gali mein door jaati rehti hai, aur woh peeche
+      shikayaton mein uljha rehta hai.</p>
+    </article>
+
+    <article class="stage-card" data-stage="2">
+      <div class="no">Marhala 3</div>
+      <h3>Bargaining <span>· Sauda / Minnat</span></h3>
+      <p class="lyric">“Ab tere aage khada hoon / Tera raasta roke /
+      Na ja mujhe tu chhod ke”</p>
+      <p>Gussa thakta hai to minnat shuru hoti hai. Woh archway par uska raasta rok kar
+      khada ho jata hai — bas ek mauka aur, bas ruk jao. Jaise kisi saude se
+      jaane wale ko roka ja sakta ho.</p>
+    </article>
+
+    <article class="stage-card" data-stage="3">
+      <div class="no">Marhala 4</div>
+      <h3>Depression <span>· Udaasi</span></h3>
+      <p class="lyric">“Tu jo hua, main ho na saka / Chaaha tha maine bhi tujhko /
+      Banna tha tere jaisa / Na hi ban paaya”</p>
+      <p>Courtyard mein sooraj doob raha hai, aur woh khud ko usse tol raha hai —
+      woh jo ban gayi, main kyun na ban paaya. Ye woh udaasi hai jahan insaan
+      doosre se zyada khud se haar maanta hai.</p>
+    </article>
+
+    <article class="stage-card" data-stage="4">
+      <div class="no">Marhala 5</div>
+      <h3>Acceptance <span>· Qubool</span></h3>
+      <p class="lyric">“Tu na hua mera to kya / Main to khada hoon teri ummeedon mein /
+      Na paa paaya, na chhod paaya / Tere bina hi sahi”</p>
+      <p>Raat ke pier par, poore chaand ke neeche, woh bench par baith jata hai —
+      thama hua, shaant. Yaad ab bhi chamakti hai, par ab woh uske peeche nahi
+      bhaagta. Na paa paaya, na chhod paaya — aur phir bhi, tere bina hi sahi.</p>
+    </article>
+  </section>
 </main>
+<button class="lockbtn" id="lockBtn" type="button" aria-label="Admin options kholo">🔒 Admin</button>
+<div class="pinwrap" id="pinWrap" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <form class="pincard" id="pinCard">
+    <h2 id="pinTitle">Admin PIN</h2>
+    <p>Options sirf tumhare liye hain — PIN daalo.</p>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off"
+           maxlength="8" aria-label="Admin PIN">
+    <p class="pinerr" id="pinErr" role="alert"></p>
+    <div class="btnrow">
+      <button class="btn primary" type="submit">Kholo</button>
+      <button class="btn" id="pinCancel" type="button">Rehne do</button>
+    </div>
+  </form>
+</div>
 <div class="errbox" id="errbox"></div>
 <!-- song source is resolved by the loader below: the song.mp3 sitting
      next to this page first (GitHub Pages layout), the bundled asset
@@ -422,12 +608,12 @@ var CHORUS_START = 78.70, CHORUS_END = 104.3;  /* chorus settles and holds, no l
 var FULL_END = 142;                            /* vocals end ~131.7; he stays seated, frame holds */
 var state = {
   cues: [], lines: [], timed: true,
-  audioStart: CHORUS_START, endAt: CHORUS_END,
+  audioStart: 0, endAt: FULL_END,
   secPerLine: 4, syncOffset: 0,
   time: 0, playing: false, started: false,
   zoom: 1, lyricSize: 1, textY: 0, dusk: 0.3,
-  petals: true, stars: true, drift: true,
-  preset: 'chorus', exporting: false,
+  petals: true, stars: true, drift: true, spirit: true,
+  preset: 'full', exporting: false,
   orient: 'portrait', landAmt: 0,
   quality: '4k60'   /* export quality; preview stays light & smooth */
 };
@@ -468,7 +654,7 @@ var skyUni = {
   topColor:    { value: new THREE.Color(0x35458c) },
   bottomColor: { value: new THREE.Color(0xf28a5e) },
   offset:      { value: 16.0 },
-  exponent:    { value: 0.3 }
+  exponent:    { value: 0.5 }
 };
 var sky = new THREE.Mesh(
   new THREE.SphereGeometry(95, 24, 14),
@@ -481,7 +667,7 @@ var sky = new THREE.Mesh(
 );
 scene.add(sky);
 
-var hemi = new THREE.HemisphereLight(0x8fa3ff, 0x3a2c4a, 0.75);
+var hemi = new THREE.HemisphereLight(0x9a7bff, 0x4a2440, 0.75);
 scene.add(hemi);
 var sunLight = new THREE.DirectionalLight(0xffb37a, 1.6);
 sunLight.castShadow = true;
@@ -493,11 +679,11 @@ sunLight.shadow.camera.far=90;
 sunLight.shadow.bias = -0.0004;
 sunLight.shadow.normalBias = 0.05;
 scene.add(sunLight); scene.add(sunLight.target);
-var lampLight = new THREE.PointLight(0xffb454, 0.7, 22, 1.9);
+var lampLight = new THREE.PointLight(0xffa03c, 0.7, 22, 1.9);
 scene.add(lampLight);
 /* warm bounce pooled around the action — the soft fill the lamp
    cones promise, so faces/ground near a lamp actually catch it */
-var bounceLight = new THREE.PointLight(0xffc98a, 0, 16, 2);
+var bounceLight = new THREE.PointLight(0xffb066, 0, 16, 2);
 scene.add(bounceLight);
 
 /* ================= voxel helpers ================= */
@@ -650,14 +836,16 @@ function stoneMat(tint, rx, ry){
   return new THREE.MeshStandardMaterial({ color:tint, map:map, bumpMap:map,
     bumpScale:0.7, roughnessMap:rough, roughness:1.0, metalness:0 });
 }
-var pathStones = [stoneMat(0xdccbb2, 2, 1.2), stoneMat(0xc9b498, 2, 1.2),
-                  stoneMat(0xe6d8c0, 2, 1.2), stoneMat(0xd2be9e, 2, 1.2)];
-var courtyardStone = stoneMat(0xe9ddc6, 8, 8);
-var courtyardEdge  = stoneMat(0xc4b294, 7, 7);
-var archStone      = stoneMat(0xdcb892, 1.4, 3.2);
-var archStoneDark  = stoneMat(0xbd986e, 2.4, 1);
-var fountainStone  = stoneMat(0xe4d6ba, 2.2, 1);
-var stepStone      = stoneMat(0xd8c8ac, 2, 0.7);
+/* warm brick-tiled path, terracotta courtyard — lantern light
+   rakes long and orange across it, like the reference */
+var pathStones = [stoneMat(0xc97a52, 2, 1.2), stoneMat(0xbf6e4a, 2, 1.2),
+                  stoneMat(0xd4865c, 2, 1.2), stoneMat(0xb86644, 2, 1.2)];
+var courtyardStone = stoneMat(0xc98a64, 8, 8);
+var courtyardEdge  = stoneMat(0xa86a4c, 7, 7);
+var archStone      = stoneMat(0xd8a878, 1.4, 3.2);
+var archStoneDark  = stoneMat(0xb07a52, 2.4, 1);
+var fountainStone  = stoneMat(0xd8b490, 2.2, 1);
+var stepStone      = stoneMat(0xc9906a, 2, 0.7);
 var soilMat        = stoneMat(0x7a5a3e, 2, 1.2);
 function plasterTexture(){
   var c = texCanvas(256, 256), g = c.getContext('2d'), r = seededRng(13579);
@@ -751,9 +939,9 @@ function grassMat(tint, rx, ry){
   return new THREE.MeshStandardMaterial({ color:tint, map:map, bumpMap:map,
     bumpScale:0.4, roughness:1.0, metalness:0 });
 }
-var groundMat = grassMat(0xb9c9b4, 13, 30);
-var grassPatchMats = [grassMat(0xcfe0c2, 1.6, 1.4), grassMat(0xaec4a4, 1.6, 1.4),
-                      grassMat(0xdce8ca, 1.6, 1.4)];
+var groundMat = grassMat(0x9db894, 13, 30);
+var grassPatchMats = [grassMat(0xaec8a0, 1.6, 1.4), grassMat(0x8fb088, 1.6, 1.4),
+                      grassMat(0xbcd2ac, 1.6, 1.4)];
 function foliageTexture(){
   /* luminance leaf-mass: tinted per cluster, so one texture serves
      every green while still reading as dense leaves up close */
@@ -809,7 +997,7 @@ function leafCardTexture(){
   return t;
 }
 var leafCardTex = leafCardTexture();
-var leafCardMats = [0x9fc4a4, 0x86b294].map(function(tint){
+var leafCardMats = [0x5d8a68, 0x4c7a5a].map(function(tint){
   return new THREE.MeshStandardMaterial({ color:tint, map:leafCardTex,
     alphaTest:0.42, side:THREE.DoubleSide, roughness:1.0, metalness:0 });
 });
@@ -976,7 +1164,7 @@ var treePositions = [];
 var world = new THREE.Group(); scene.add(world);
 
 /* warm pools of light under every visible lamp / lit window */
-var poolMat = new THREE.MeshBasicMaterial({ color:0xffb454, map:glowTex,
+var poolMat = new THREE.MeshBasicMaterial({ color:0xff9a44, map:glowTex,
   transparent:true, opacity:0.18, depthWrite:false,
   blending:THREE.AdditiveBlending });
 var poolGeo = new THREE.PlaneGeometry(2, 2); poolGeo.rotateX(-Math.PI/2);
@@ -1011,9 +1199,11 @@ for(var gi=0; gi<26; gi++){
 }
 
 /* houses — few, set well back from the path, windows lit */
-var wallCols = [0xe8dcc8, 0xdcc7ae, 0xcfe0e4, 0xe6c9c0, 0xd8d2e8];
-var roofCols = [0x8a4438, 0x6e3a4a, 0x44557e, 0x7a4a2e];
-var windowMat = mat(0xffd98a, 0xffb454, 1.6);
+/* blue-purple houses under the magenta sky, square windows
+   burning warm orange — the reference street */
+var wallCols = [0x4a4fb8, 0x4048ac, 0x5a4fbc, 0x46429e, 0x544cb0];
+var roofCols = [0x3a2c5e, 0x46306a, 0x2e2a58, 0x51386e];
+var windowMat = mat(0xffd98a, 0xffa63e, 1.6);
 function house(x, z, w, h, d, ry){
   /* sized against a ~3-unit person: door just above head height,
      walls two storeys, windows a person could stand in */
@@ -1031,8 +1221,8 @@ function house(x, z, w, h, d, ry){
     var wx = -w/2 + (i+0.5)*(w/cols);
     var wy = 2.1 + j*2.7;
     if(wy > h-0.9) continue;
-    box(g, 0.92, 1.3, 0.08, mat(0x5a4632), wx, wy, d/2 + 0.01).castShadow = false;
-    box(g, 0.76, 1.14, 0.09, windowMat, wx, wy, d/2 + 0.03).castShadow = false;
+    box(g, 1.08, 1.08, 0.08, mat(0x35284e), wx, wy, d/2 + 0.01).castShadow = false;
+    box(g, 0.92, 0.92, 0.09, windowMat, wx, wy, d/2 + 0.03).castShadow = false;
   }
   var doorX = (rnd()-0.5)*w*0.45;
   box(g, 1.35, 3.35, 0.12, mat(0x4a3828), doorX, 1.67, d/2 + 0.02);
@@ -1058,9 +1248,9 @@ function hill(x, z, w, h, col){
   }
   return g;
 }
-hill(-25, -20, 14, 11, 0x2c3866); hill(25, -34, 14, 12, 0x28325e);
-hill(-26, -58, 15, 13, 0x323e70); hill(26, -72, 15, 14, 0x2c3866);
-hill(-24, -88, 14, 11, 0x28325e); hill(24, -92, 14, 12, 0x2c3866);
+hill(-25, -20, 14, 11, 0x352a6e); hill(25, -34, 14, 12, 0x2e2462);
+hill(-26, -58, 15, 13, 0x3d2f78); hill(26, -72, 15, 14, 0x352a6e);
+hill(-24, -88, 14, 11, 0x2e2462); hill(24, -92, 14, 12, 0x352a6e);
 
 /* trees + lanterns — spaced, never in the path or the text zone */
 function tree(x, z, s){
@@ -1077,14 +1267,14 @@ function tree(x, z, s){
   box(g, 0.2, 0.8, 0.2, barkWood, -0.4, 2.35, -0.08).rotation.z = 0.6;
   var canopy = new THREE.Group(); g.add(canopy);
   treeTops.push({ g:canopy, phase:rnd()*6.28 });
-  var greens = [0x2e6b4f, 0x357a58, 0x2a6046, 0x3f8a64, 0x26543e];
+  var greens = [0x1f5138, 0x265c3e, 0x1c4832, 0x2c6a46, 0x183f2c];
   function cluster(w,h,d, cx,cy,cz, col, shadow){
     var m = box(canopy, w,h,d, foliageMat(col || pick(greens)), cx,cy,cz);
     m.rotation.y = (rnd()-0.5)*0.5;
     if(!shadow) m.castShadow = false;
     return m;
   }
-  cluster(2.0, 0.85, 2.0, 0, 2.55, 0, 0x26543e, true);          /* dark underside */
+  cluster(2.0, 0.85, 2.0, 0, 2.55, 0, 0x173d2a, true);          /* dark underside */
   cluster(1.8, 1.25, 1.8, 0, 3.05, 0, null, true);
   cluster(1.15, 0.95, 1.15, 0.78, 2.9, 0.35);
   cluster(1.05, 0.9, 1.05, -0.8, 2.95, -0.3);
@@ -1093,8 +1283,8 @@ function tree(x, z, s){
   cluster(1.35, 1.0, 1.35, 0.3, 3.85, 0.12, null, true);
   cluster(0.85, 0.75, 0.85, -0.55, 3.95, -0.35);
   cluster(0.8, 0.7, 0.8, 0.75, 4.1, -0.2);
-  cluster(0.85, 0.8, 0.85, -0.3, 4.55, -0.1, 0x3f8a64, true);   /* lit crown */
-  cluster(0.55, 0.55, 0.55, 0.28, 4.85, 0.18, 0x4a9a70);
+  cluster(0.85, 0.8, 0.85, -0.3, 4.55, -0.1, 0x2f7048, true);   /* lit crown */
+  cluster(0.55, 0.55, 0.55, 0.28, 4.85, 0.18, 0x3a7d52);
   for(var b=0;b<9;b++){
     box(canopy, 0.17,0.17,0.17, mat(0xffa8c0, 0xff7a9e, 0.35),
         (rnd()-0.5)*2.1, 2.5+rnd()*2.3, (rnd()-0.5)*2.1).castShadow = false;
@@ -1122,7 +1312,7 @@ function lantern(x, z){
   box(g, 0.34, 0.3, 0.34, ironMat, 0, 0.15, 0);
   box(g, 0.16, 3.9, 0.16, ironMat, 0, 1.95, 0);
   box(g, 0.62, 0.14, 0.62, roofMat(0x8a4438), 0, 4.42, 0);
-  var glow = box(g, 0.42, 0.52, 0.42, mat(0xffe2a8, 0xffb454, 2.9), 0, 4.08, 0);
+  var glow = box(g, 0.42, 0.52, 0.42, mat(0xffe2a8, 0xff9a3c, 3.2), 0, 4.08, 0);
   glow.castShadow = false; lanternGlows.push(glow);
   box(g, 0.2, 0.3, 0.2, mat(0xfff6dd, 0xffd9a0, 3.8), 0, 4.08, 0).castShadow = false; /* bulb core */
   lampCone(g, 0, 2.2, 0, 1);
@@ -1205,7 +1395,7 @@ box(world, 19, 0.16, 19.6, courtyardStone, 0, 0.06, -63.8).castShadow = false;
 /* two shallow steps up from the path into the courtyard */
 box(world, 4.4, 0.12, 0.9, courtyardEdge, 0, 0.06, -52.6).castShadow = false;
 box(world, 4.4, 0.14, 0.9, courtyardStone, 0, 0.07, -53.4).castShadow = false;
-var flowerCols = [0xff7a9e, 0xffb454, 0xf6f1e7, 0xc39bff, 0xff8a6a];
+var flowerCols = [0xe86ad8, 0xff7ec4, 0xc95ae8, 0xffa8e0, 0xff8a6a];
 function flowerBed(x, z){
   var g = new THREE.Group(); g.position.set(x, 0, z); world.add(g);
   aoBlob(g, 0, 0.16, 0, 3.4, 2.4, 0.36);
@@ -1213,7 +1403,7 @@ function flowerBed(x, z){
   for(var i=0;i<14;i++){
     var fx = (rnd()-0.5)*2.2, fz = (rnd()-0.5)*1.2;
     box(g, 0.07, 0.36, 0.07, mat(0x2e6b4f), fx, 0.55, fz).castShadow = false;
-    box(g, 0.22, 0.18, 0.22, mat(pick(flowerCols), 0xff7a9e, 0.3), fx, 0.82, fz).castShadow = false;
+    box(g, 0.22, 0.18, 0.22, mat(pick(flowerCols), 0xd84ab8, 0.35), fx, 0.82, fz).castShadow = false;
   }
 }
 flowerBed(-8.2, -56.5); flowerBed(8.2, -56.5);
@@ -1398,7 +1588,7 @@ lantern(-2.8, -73.2); lantern(2.8, -73.2);
 
 /* halo sprite on every lamp head — the cheap half of selective
    bloom, so lanterns still glow if post-processing steps down */
-var lanternHaloMat = new THREE.SpriteMaterial({ map:glowTex, color:0xffbe78,
+var lanternHaloMat = new THREE.SpriteMaterial({ map:glowTex, color:0xffa64d,
   transparent:true, opacity:0.16, depthWrite:false,
   blending:THREE.AdditiveBlending });
 lampPositions.forEach(function(lp){
@@ -1411,8 +1601,8 @@ lampPositions.forEach(function(lp){
 });
 
 /* voxel clouds drifting through the dusk */
-var cloudMat = new THREE.MeshStandardMaterial({ color:0xf6c9b8, roughness:1,
-  transparent:true, opacity:0.8, emissive:0x8a5a6a, emissiveIntensity:0.25 });
+var cloudMat = new THREE.MeshStandardMaterial({ color:0xff7eb0, roughness:1,
+  transparent:true, opacity:0.8, emissive:0xd84a86, emissiveIntensity:0.45 });
 var clouds = [];
 for(var cli=0; cli<7; cli++){
   var cg = new THREE.Group();
@@ -1594,9 +1784,9 @@ fireMat.map = makeSprite(); fireMat.needsUpdate = true;
 /* petals — heaviest in the courtyard, ride along with the camera */
 var petalGroup = new THREE.Group(); scene.add(petalGroup);
 var petals = [];
-var petalCols = [0xffa8c0, 0xffc4d4, 0xff8fab, 0xffe0ea];
+var petalCols = [0xe86ad8, 0xff7ec4, 0xc95ae8, 0xffa8e0];
 for(var pi=0; pi<46; pi++){
-  var pm = new THREE.Mesh(boxGeo, mat(pick(petalCols), 0xff7a9e, 0.18));
+  var pm = new THREE.Mesh(boxGeo, mat(pick(petalCols), 0xd84ab8, 0.3));
   pm.scale.set(0.16, 0.04, 0.12);
   pm.position.set((rnd()-0.5)*15, rnd()*8, (rnd()-0.5)*16);
   pm.rotation.set(rnd()*3, rnd()*3, rnd()*3);
@@ -1914,8 +2104,8 @@ function finishRig(rig){
 /* ---- the boy: one rig, seated and standing instances ---- */
 function makeBoyMats(){
   var m = {
-    vest:clothMat(0x2e6f6a), shirt:clothMat(0xf0e6d2),
-    pants:clothMat(0x3a4468, 0.22), shoe:plainMatF(0x4a3428, 0.55, 0.18),
+    vest:clothMat(0x262b42), shirt:clothMat(0xf7f3ea),
+    pants:clothMat(0x232838, 0.22), shoe:plainMatF(0x2a2320, 0.55, 0.18),
     sole:plainMatF(0x2e2118, 0.8, 0.1),
     skin:skinMatF(0xd9a066), hair:hairMatF(0x2a2018),
     eye:plainMatF(0x241a12, 0.22, 0.06),
@@ -1945,18 +2135,17 @@ function makeBoy(mats){
      [0.31,0.85],[0.18,0.93],[0.14,0.97]],
     mats.shirt, { zScale:0.72, foldAmp:0.012, foldFreq:11,
                   foldTop:0.7, foldBottom:0.0, name:'chest' });
-  /* vest worn open over the shirt, front panel showing through */
-  latheMesh(torso,
-    [[0.325,0.02],[0.365,0.16],[0.355,0.38],[0.385,0.6],[0.39,0.74],
-     [0.345,0.87],[0.22,0.94]],
-    mats.vest, { zScale:0.74, foldAmp:0.016, foldFreq:9,
-                 foldTop:0.8, foldBottom:0.0,
-                 phiStart:0.58, phiLength:Math.PI*2 - 1.16 });
-  [-1, 1].forEach(function(side){            /* vest front edges */
-    var trim = cap(torso, mats.vest, 0.034, 0.6, side*0.205, 0.47, 0.235);
-    trim.rotation.z = -side*0.17; trim.rotation.x = 0.08;
+  /* dark suspenders over the white shirt, front and back, clipped
+     at the belt — the reference look, no vest */
+  [-1, 1].forEach(function(side){
+    var strapF = box(torso, 0.095, 0.8, 0.035, mats.vest, side*0.165, 0.47, 0.235);
+    strapF.rotation.x = -0.04; strapF.rotation.z = side*0.03;
+    var strapB = box(torso, 0.095, 0.8, 0.035, mats.vest, side*0.165, 0.47, -0.235);
+    strapB.rotation.x = 0.04; strapB.rotation.z = side*0.03;
+    var strapT = box(torso, 0.095, 0.035, 0.46, mats.vest, side*0.175, 0.87, 0);
+    strapT.rotation.z = -side*0.12;
+    ell(torso, mats.sole, side*0.165, 0.1, 0.25, 0.045, 0.06, 0.02).castShadow = false;
   });
-  ell(torso, mats.vest, -0.24, 0.6, 0.21, 0.09, 0.07, 0.035);  /* pocket */
   [0.28, 0.47, 0.66].forEach(function(by){   /* shirt buttons */
     ell(torso, mats.sole, 0, by, 0.252, 0.022, 0.022, 0.014).castShadow = false;
   });
@@ -1973,8 +2162,8 @@ function makeBoy(mats){
   var headParts = makeHead(mats, false, 1);
   headParts.group.position.y = 0.9;
   torso.add(headParts.group);
-  var armL = makeArm(-1, mats.shirt, mats.skin, 0.52, 0.48, 0.115, 1);
-  var armR = makeArm(1, mats.shirt, mats.skin, 0.52, 0.48, 0.115, 1);
+  var armL = makeArm(-1, mats.shirt, mats.skin, 0.52, 0.48, 0.115, 0.55);
+  var armR = makeArm(1, mats.shirt, mats.skin, 0.52, 0.48, 0.115, 0.55);
   armL.position.set(-0.41, 0.8, 0); armR.position.set(0.41, 0.8, 0);
   torso.add(armL); torso.add(armR);
   return finishRig({ group:g, torso:torso, head:headParts.group,
@@ -2068,7 +2257,7 @@ for(var hi=0; hi<10; hi++){
   hemPanel.position.set(0, -0.16, -0.06);
   hemPanel.castShadow = true;
   hhinge.add(hemPanel);
-  hemSegs.push({ h:hhinge, ang:hang });
+  hemSegs.push({ h:hhinge, ang:hang, p:hemPanel });
 }
 /* scarf wrapped at her neck, a drape at the front, tail behind */
 var scarfWrap = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.078, 12, 28), scarfMat);
@@ -2184,6 +2373,108 @@ var standContact = blobShadow(world, 1.0, 1.2);
 var pierBenchBlob = blobShadow(world, 3.0, 2.1);
 pierBenchBlob.position.set(0.25, 0.47, -94.4);
 pierBenchBlob.material.opacity = 0.28;
+
+/* ================= yaad wali ladki (spirit girl) =================
+   Reference look: she is a memory, not a person — translucent
+   luminous white, long flowing hair and dress, warm golden bloom,
+   light pooling under her feet instead of a shadow, tiny motes
+   drifting around her. The boy stays solid and real. spiritAmt
+   eases 0..1 so the toggle melts her between the two looks;
+   blocking, walk cycle, archway stop and timings never change.
+   Default ON. */
+var spiritAmt = 1, spiritGlowAmt = 1, spiritShadowOff = false;
+var SPIRIT_RIM = new THREE.Color(0xffe9c4);
+var spiritTargets = [
+  [dressMat,    0xfff3df, 0xffe0ae, 0.88, 0.66],
+  [scarfMat,    0xfff6e6, 0xffe9c0, 0.82, 0.54],
+  [skinMatG,    0xfff8ee, 0xffe6c0, 0.78, 0.82],
+  [hairMatG,    0xfffaf0, 0xffedcb, 0.85, 0.76],
+  [eyeMatG,     0x9a7a5a, 0xffe0b0, 0.30, 0.35],
+  [girlMatsObj.sole,  0xfff3df, 0xffe0ae, 0.70, 0.45],
+  [girlMatsObj.white, 0xffffff, 0xfff2dd, 1.10, 0.90],
+  [girlMatsObj.mouth, 0xd8a08a, 0xffd9b0, 0.35, 0.30]
+];
+spiritTargets.forEach(function(t){
+  var m = t[0];
+  m.userData.isGirl = true;
+  m.userData.baseColor = m.color.clone();
+  m.userData.baseEmissive = m.emissive.clone();
+  m.userData.baseEI = m.emissiveIntensity;
+  m.userData.baseRough = m.roughness;
+  m.userData.spiritColor = new THREE.Color(t[1]);
+  m.userData.spiritEmissive = new THREE.Color(t[2]);
+  m.userData.spiritEI = t[3];
+  m.userData.spiritAlpha = t[4];
+});
+var girlMeshes = [];
+girl.traverse(function(m){ if(m.isMesh) girlMeshes.push(m); });
+/* warm halo around her — sells the bloom even if post steps down */
+var spiritHaloMat = new THREE.SpriteMaterial({ map:glowTex, color:0xffdfae,
+  transparent:true, opacity:0, depthWrite:false,
+  blending:THREE.AdditiveBlending });
+var spiritHalo = new THREE.Sprite(spiritHaloMat);
+spiritHalo.scale.set(3.6, 4.4, 1);
+spiritHalo.renderOrder = 5;
+world.add(spiritHalo);
+/* her own warm light, travelling with her — path, bench and the
+   boy nearby catch it as she passes */
+var spiritLight = new THREE.PointLight(0xffd9a0, 0, 14, 1.8);
+scene.add(spiritLight);
+/* light pooling on the ground where her shadow would be */
+var spiritPoolMat = new THREE.MeshBasicMaterial({ color:0xffbe78, map:glowTex,
+  transparent:true, opacity:0, depthWrite:false,
+  blending:THREE.AdditiveBlending });
+var spiritPool = new THREE.Mesh(poolGeo, spiritPoolMat);
+spiritPool.scale.set(2.9, 1, 2.9 * 0.82);
+spiritPool.renderOrder = 2;
+world.add(spiritPool);
+/* tiny light motes drifting up around her (own rng, so the seeded
+   world dressing keeps its exact placement) */
+var MOTE_N = 42;
+var motePos = new Float32Array(MOTE_N * 3);
+var moteCol = new Float32Array(MOTE_N * 3);
+var moteData = [];
+var moteRnd = seededRng(20261225);
+var moteWarm = new THREE.Color(0xffe2b0), motePink = new THREE.Color(0xffc4e2);
+for(var mi=0; mi<MOTE_N; mi++){
+  moteData.push({ ang:moteRnd()*Math.PI*2, rad:0.55 + moteRnd()*0.75,
+    y:moteRnd()*2.6, rise:0.14 + moteRnd()*0.3, swirl:(moteRnd()-0.5)*0.7,
+    sway:moteRnd()*Math.PI*2 });
+  var mc = moteRnd() < 0.3 ? motePink : moteWarm;
+  moteCol[mi*3] = mc.r; moteCol[mi*3+1] = mc.g; moteCol[mi*3+2] = mc.b;
+}
+var moteGeo = new THREE.BufferGeometry();
+moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+moteGeo.setAttribute('color', new THREE.BufferAttribute(moteCol, 3));
+var moteMat = new THREE.PointsMaterial({ size:0.16, map:glowTex,
+  transparent:true, opacity:0, depthWrite:false, vertexColors:true,
+  blending:THREE.AdditiveBlending });
+var spiritMotes = new THREE.Points(moteGeo, moteMat);
+spiritMotes.frustumCulled = false;
+spiritMotes.renderOrder = 6;
+world.add(spiritMotes);
+/* morph every girl material between her normal look and the spirit:
+   colour and emissive melt to warm white, alpha drops so the world
+   softly shows through, and she stops casting a shadow */
+function applySpiritLook(girlO){
+  var s = spiritAmt;
+  spiritTargets.forEach(function(t){
+    var m = t[0], u = m.userData;
+    m.color.lerpColors(u.baseColor, u.spiritColor, s);
+    m.emissive.lerpColors(u.baseEmissive, u.spiritEmissive, s);
+    m.emissiveIntensity = lerp(u.baseEI, u.spiritEI, s);
+    m.roughness = lerp(u.baseRough, 0.35, s);
+    m.opacity = girlO * lerp(1, u.spiritAlpha, s);
+    m.depthWrite = s < 0.35;
+  });
+  blushMatG.opacity = 0.45 * girlO * (1 - s);
+  var shadowOff = s > 0.5;
+  if(shadowOff !== spiritShadowOff){
+    spiritShadowOff = shadowOff;
+    girlMeshes.forEach(function(m){ m.castShadow = !shadowOff; });
+  }
+}
+
 
 /* ground height under a character: path, courtyard steps, arch
    threshold, pier steps and deck — feet stay on the surface */
@@ -2466,10 +2757,26 @@ var $ = function(id){ return document.getElementById(id); };
 var captionEl = $('caption'), timeLabel = $('timeLabel'), scrub = $('scrub');
 var playBtn = $('playBtn'), bigPlay = $('bigPlay'), statusEl = $('status');
 var sceneTagEl = $('sceneTag'), markersEl = $('markers'), loopFadeEl = $('loopFade');
+var stageTagEl = $('stageTag');
+/* grief stage by song time — boundaries at the measured section starts */
+var GRIEF_STAGES = [
+  [10.1, '1 · Denial — Inkaar'], [38.9, '2 · Anger — Gussa'],
+  [66.1, '3 · Bargaining — Sauda'], [78.8, '4 · Depression — Udaasi'],
+  [104.5, '5 · Acceptance — Qubool']
+];
+var lastStageIdx = -2;
+function griefStageIdx(songT){
+  var idx = 0;   /* bench intro already sits in denial */
+  for(var i = 0; i < GRIEF_STAGES.length; i++)
+    if(songT >= GRIEF_STAGES[i][0]) idx = i;
+  return idx;
+}
 var audioEl = $('audioEl');
 function setStatus(msg, warn){
   statusEl.textContent = msg || '';
   statusEl.className = 'status' + (warn ? ' warn' : '');
+  var pub = $('pubStatus');
+  if(pub) pub.textContent = warn ? (msg || '') : '';
 }
 function hideBigPlay(){
   bigPlay.classList.add('hidden');
@@ -2711,7 +3018,8 @@ function setPlaying(on){
     setAudioLevel(1); syncAudio(true);
   }
   state.playing = on;
-  if(on){ state.started = true; hideBigPlay(); syncAudio(false); playAudio(); }
+  if(on){ state.started = true; stageTagEl.classList.add('on');
+          hideBigPlay(); syncAudio(false); playAudio(); }
   else audioEl.pause();
   playBtn.textContent = on ? '⏸ Pause'
     : (state.time >= total() - 0.02 ? '↺ Dobara chalao' : '▶ Play');
@@ -2827,8 +3135,8 @@ $('zoom').addEventListener('input', function(e){ state.zoom = parseFloat(e.targe
 $('lyricSize').addEventListener('input', function(e){ state.lyricSize = parseFloat(e.target.value); refreshLabels(); });
 $('textY').addEventListener('input', function(e){ state.textY = parseFloat(e.target.value); refreshLabels(); });
 $('dusk').addEventListener('input', function(e){ state.dusk = parseFloat(e.target.value); refreshLabels(); });
-$('dressColor').addEventListener('input', function(e){ dressMat.color.set(e.target.value); });
-$('scarfColor').addEventListener('input', function(e){ scarfMat.color.set(e.target.value); });
+$('dressColor').addEventListener('input', function(e){ dressMat.userData.baseColor.set(e.target.value); });
+$('scarfColor').addEventListener('input', function(e){ scarfMat.userData.baseColor.set(e.target.value); });
 $('vestColor').addEventListener('input', function(e){
   vestMat.color.set(e.target.value); vestMatS.color.set(e.target.value);
 });
@@ -2838,6 +3146,12 @@ document.querySelectorAll('#toggleSeg button').forEach(function(btn){
     state[key] = !state[key];
     btn.setAttribute('aria-pressed', String(state[key]));
     petalGroup.visible = state.petals;
+    if(key === 'spirit'){
+      document.getElementById('girlColors').classList.toggle('spirit-on', state.spirit);
+      setStatus(state.spirit
+        ? 'Yaad wali ladki — woh ab chaandni jaisi chamakti yaad hai, ladka asal khada hai.'
+        : 'Woh wapas asal ladki hai — dress aur scarf ke rang phir se kaam karenge.');
+    }
   });
 });
 /* portrait / landscape — live switch, song and sync untouched */
@@ -2950,13 +3264,103 @@ $('restoreSong').addEventListener('click', function(){
   songCurrentSrc = '';
   audioEl.removeAttribute('src');
   try { audioEl.load(); } catch(e){}
-  pendingSeek = CHORUS_START;
+  pendingSeek = 0;
   resolveSong();
   $('restoreSong').hidden = true;
-  applyPreset('chorus');
+  applyPreset('full');
   if(state.playing) hideBigPlay();
   setStatus('Kyun nhi yaara wapas aa gaya — naapi hui timing ke saath.');
 });
+
+/* ================= admin lock =================
+   The shared page opens locked: scene, title, Play/Pause, restart,
+   orientation and fullscreen only, Poora gaana by default. The PIN
+   reveals every editor option for this session only (sessionStorage),
+   so a shared link always opens locked for visitors. The PIN itself
+   lives in localStorage on this device; default 1234. This is a
+   simple sharing lock, not real security — a static page's code is
+   visible to anyone who looks. */
+var ADMIN_PIN_DEFAULT = '1234';
+function currentAdminPin(){
+  try { return localStorage.getItem('kyun-admin-pin') || ADMIN_PIN_DEFAULT; }
+  catch(e){ return ADMIN_PIN_DEFAULT; }
+}
+var adminUnlocked = false;
+function setAdmin(on){
+  adminUnlocked = !!on;
+  document.body.classList.toggle('locked', !adminUnlocked);
+  var lb = $('lockBtn');
+  lb.textContent = adminUnlocked ? '🔓 Lock karo' : '🔒 Admin';
+  lb.setAttribute('aria-label', adminUnlocked
+    ? 'Admin options band karo' : 'Admin options kholo');
+  try {
+    if(adminUnlocked) sessionStorage.setItem('kyun-admin-unlocked', '1');
+    else sessionStorage.removeItem('kyun-admin-unlocked');
+  } catch(e){}
+  setTimeout(resize, 60);   /* stage width changes with the layout */
+}
+function closePin(){
+  $('pinWrap').classList.remove('open');
+  $('pinInput').value = '';
+  $('pinErr').textContent = '';
+}
+$('lockBtn').addEventListener('click', function(){
+  if(adminUnlocked){ setAdmin(false); return; }
+  $('pinWrap').classList.add('open');
+  setTimeout(function(){ $('pinInput').focus(); }, 60);
+});
+$('pinCancel').addEventListener('click', closePin);
+$('pinWrap').addEventListener('click', function(e){
+  if(e.target === this) closePin();
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && $('pinWrap').classList.contains('open')) closePin();
+});
+$('pinCard').addEventListener('submit', function(e){
+  e.preventDefault();
+  if($('pinInput').value === currentAdminPin()){
+    closePin();
+    setAdmin(true);
+    setStatus('Admin khul gaya — saare options tumhare saamne hain. ' +
+      'Share karne se pehle Lock karo dabana, ya bas link bhej do: ' +
+      'khulne par page hamesha locked hi milega.');
+  } else {
+    $('pinErr').textContent = 'PIN galat hai — phir try karo.';
+    $('pinInput').value = '';
+    var card = $('pinCard');
+    card.classList.remove('shake');
+    void card.offsetWidth;   /* restart the shake */
+    card.classList.add('shake');
+    $('pinInput').focus();
+  }
+});
+$('lockNowBtn').addEventListener('click', function(){ setAdmin(false); });
+$('changePinBtn').addEventListener('click', function(){
+  var v = $('newPin').value.trim();
+  var st = $('adminStatus');
+  if(!/^\d{4,8}$/.test(v)){
+    st.textContent = 'PIN 4 se 8 ank ka rakho — sirf number.';
+    st.className = 'status warn';
+    return;
+  }
+  try { localStorage.setItem('kyun-admin-pin', v); }
+  catch(e){
+    st.textContent = 'Is browser mein PIN save nahi ho paya.';
+    st.className = 'status warn';
+    return;
+  }
+  $('newPin').value = '';
+  st.textContent = 'PIN badal gaya — is device par agli baar yahi lagega. ' +
+    'GitHub wali copy default PIN se khulegi; wahan admin kholkar alag se badal lena.';
+  st.className = 'status';
+});
+/* a shared link always opens locked; only this session's own
+   unlock survives a refresh in the same tab */
+(function initAdmin(){
+  var was = false;
+  try { was = sessionStorage.getItem('kyun-admin-unlocked') === '1'; } catch(e){}
+  setAdmin(was);
+})();
 
 /* ================= GitHub-ready index.html export =================
    One light file for GitHub Pages: three.js inlined, the song NOT
@@ -2984,6 +3388,7 @@ function buildGithubHtml(){
     var canvas = clone.querySelector('.stage canvas');
     if(canvas) canvas.remove();
     clone.querySelector('body').classList.remove('landscape');
+    clone.querySelector('body').classList.add('locked');   /* opens locked, like here */
     var bp = clone.querySelector('#bigPlay');
     bp.classList.remove('hidden');
     bp.removeAttribute('aria-hidden');
@@ -2992,7 +3397,7 @@ function buildGithubHtml(){
     var st = clone.querySelector('#status');
     st.textContent = ''; st.className = 'status';
     clone.querySelector('#caption').textContent = '';
-    clone.querySelector('#sceneTag').textContent = '🎬 Chorus — courtyard';
+    clone.querySelector('#sceneTag').textContent = '🎬 Bench — blue hour';
     clone.querySelector('#timeLabel').textContent = '0.0 / 0.0s';
     clone.querySelector('#markers').innerHTML = '';
     var eb = clone.querySelector('#errbox');
@@ -3013,7 +3418,19 @@ function buildGithubHtml(){
         String(b.getAttribute('data-orient') === 'portrait'));
     });
     clone.querySelectorAll('#presets .chip').forEach(function(c){
-      c.classList.toggle('active', c.getAttribute('data-preset') === 'chorus');
+      c.classList.toggle('active', c.getAttribute('data-preset') === 'full');
+    });
+    clone.querySelector('#lockBtn').textContent = '🔒 Admin';
+    clone.querySelector('#pinWrap').classList.remove('open');
+    clone.querySelector('#pinInput').removeAttribute('value');
+    clone.querySelector('#pinErr').textContent = '';
+    clone.querySelector('#newPin').removeAttribute('value');
+    clone.querySelector('#adminStatus').textContent = '';
+    clone.querySelector('#pubStatus').textContent = '';
+    var sgt = clone.querySelector('#stageTag');
+    sgt.textContent = ''; sgt.classList.remove('on');
+    clone.querySelectorAll('.stage-card').forEach(function(c){
+      c.classList.remove('active');
     });
     clone.querySelectorAll('#toggleSeg button').forEach(function(b){
       b.setAttribute('aria-pressed', 'true');
@@ -3021,7 +3438,7 @@ function buildGithubHtml(){
     var ty = clone.querySelector('#textY');
     if(ty) ty.setAttribute('value', '0');
     var sc = clone.querySelector('#scrub');
-    sc.setAttribute('value', '0'); sc.setAttribute('max', '20');
+    sc.setAttribute('value', '0'); sc.setAttribute('max', '142');
     var au = clone.querySelector('#audioEl');
     au.setAttribute('src', 'song.mp3');
     au.setAttribute('preload', 'none');
@@ -3035,7 +3452,12 @@ function buildGithubHtml(){
     threeScript.removeAttribute('src');
     threeScript.id = 'threeLib';
     threeScript.textContent = threeCode;
-    return '<!doctype html>\n' + clone.outerHTML + '\n';
+    /* the exported file always starts from the default PIN — a PIN
+       changed on this device is never written into a shared file;
+       it can be changed again on the GitHub copy itself */
+    var html = '<!doctype html>\n' + clone.outerHTML + '\n';
+    return html.replace(/var ADMIN_PIN_DEFAULT = '\d+';/,
+      "var ADMIN_PIN_DEFAULT = '1234';");
   });
 }
 $('githubExportBtn').addEventListener('click', function(){
@@ -3302,14 +3724,14 @@ var compMat = new THREE.ShaderMaterial({
   uniforms:{
     tBase:{ value:null }, tBloom:{ value:null },
     uBloomStrength:{ value:0.55 }, uTime:{ value:0 },
-    uGrain:{ value:0.026 }, uVignette:{ value:0.2 },
+    uGrain:{ value:0.026 }, uVignette:{ value:0.2 }, uSat:{ value:1.18 },
     uDof:{ value:1.0 }, uExposure:{ value:1.02 },
     uTexel:{ value:new THREE.Vector2(1/800, 1/1400) }
   },
   vertexShader: POST_VERT, depthTest:false, depthWrite:false,
   fragmentShader:
     'uniform sampler2D tBase; uniform sampler2D tBloom;' +
-    'uniform float uBloomStrength; uniform float uTime;' +
+    'uniform float uBloomStrength; uniform float uTime; uniform float uSat;' +
     'uniform float uGrain; uniform float uVignette;' +
     'uniform float uDof; uniform float uExposure; uniform vec2 uTexel;' +
     'varying vec2 vUv;' +
@@ -3332,6 +3754,9 @@ var compMat = new THREE.ShaderMaterial({
     /* linear -> sRGB */
     ' col = mix(col*12.92, 1.055*pow(col, vec3(1.0/2.4)) - 0.055,' +
     '           step(0.0031308, col));' +
+    /* rich saturated dusk grade, easing off toward the night pier */
+    ' float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));' +
+    ' col = clamp(mix(vec3(lum), col, uSat), 0.0, 1.0);' +
     ' col *= 1.0 - uVignette * edge;' +
     ' float grain = hash(vUv * vec2(913.0, 1277.0) + fract(uTime)*7.31) - 0.5;' +
     ' col += grain * uGrain;' +
@@ -3582,13 +4007,16 @@ function sectionName(songT){
 var lastSection = '';
 
 /* ================= animation ================= */
-var SKY_TOP_A = new THREE.Color(0x3a5aa8), SKY_TOP_B = new THREE.Color(0x0c1338);
-var SKY_BOT_A = new THREE.Color(0xee9463), SKY_BOT_B = new THREE.Color(0x352a63);
-var FOG_A = new THREE.Color(0x4a4a7e), FOG_B = new THREE.Color(0x141c42);
-var SUN_A = new THREE.Color(0xffc978), SUN_B = new THREE.Color(0xff6a3d);
-var CLOUD_A = new THREE.Color(0xfadcc8), CLOUD_B = new THREE.Color(0x5a6699);
-var WATER_DEEP_A = new THREE.Color(0x1d4470), WATER_DEEP_B = new THREE.Color(0x0d2144);
-var WATER_SKY_A = new THREE.Color(0x7a6aa8), WATER_SKY_B = new THREE.Color(0x2c3a6e);
+/* reference grade: deep purple overhead melting to magenta-pink
+   at the horizon, pink voxel clouds, warm orange lantern light —
+   easing into the quiet purple night at the pier */
+var SKY_TOP_A = new THREE.Color(0x38198c), SKY_TOP_B = new THREE.Color(0x0c1338);
+var SKY_BOT_A = new THREE.Color(0xf0657a), SKY_BOT_B = new THREE.Color(0x2c1e5e);
+var FOG_A = new THREE.Color(0x5a3a8c), FOG_B = new THREE.Color(0x161238);
+var SUN_A = new THREE.Color(0xffb35c), SUN_B = new THREE.Color(0xff6a3d);
+var CLOUD_A = new THREE.Color(0xff7eb0), CLOUD_B = new THREE.Color(0x6a4a9e);
+var WATER_DEEP_A = new THREE.Color(0x2a2a6e), WATER_DEEP_B = new THREE.Color(0x0d2144);
+var WATER_SKY_A = new THREE.Color(0x8a5ab8), WATER_SKY_B = new THREE.Color(0x2c3a6e);
 var GLINT_SUN = new THREE.Color(0xffa860), GLINT_MOON = new THREE.Color(0xd8e4ff);
 var clock = new THREE.Clock();
 var elapsed = 0;
@@ -3729,12 +4157,12 @@ function tick(dt){
   skyUni.bottomColor.value.lerpColors(SKY_BOT_A, SKY_BOT_B, duskSky);
   scene.fog.color.lerpColors(FOG_A, FOG_B, duskSky);
   scene.fog.density = lerp(0.0085, 0.0155, duskSky);
-  hemi.intensity = lerp(1.08, 0.56, duskAmt);
+  hemi.intensity = lerp(1.0, 0.52, duskAmt);
   /* key light comes from the visible sun (ahead-left, sinking);
      after dark it hands over to the visible moon (ahead-right) */
   var moonLightAmt = clamp((duskAmt - 0.78) * 3.6, 0, 1);
   sunLight.intensity = lerp(lerp(2.0, 0.3, duskAmt), 0.38, moonLightAmt);   /* moonlight stays soft, not a floodlight */
-  sunLight.color.lerpColors(new THREE.Color(0xffb37a), new THREE.Color(0xaac4ff), moonLightAmt);
+  sunLight.color.lerpColors(new THREE.Color(0xff9a4d), new THREE.Color(0xaac4ff), moonLightAmt);
   sunLight.position.set(
     _look.x + lerp(-17, 15, moonLightAmt),
     lerp(lerp(15, 4, duskAmt), 13, moonLightAmt),
@@ -3746,10 +4174,10 @@ function tick(dt){
     var dx = lp.x - _look.x, dz = lp.z - _look.z, d = dx*dx + dz*dz;
     if(d < nearD){ nearD = d; nearLamp = lp; }
   });
-  lampLight.intensity = p.lamp * lerp(1.7, 3.5, duskAmt);
+  lampLight.intensity = p.lamp * lerp(2.0, 3.8, duskAmt);
   if(nearLamp) lampLight.position.set(nearLamp.x, nearLamp.y, nearLamp.z);
   bounceLight.position.set(_look.x, 2.7, _look.z + 1.6);
-  bounceLight.intensity = p.lamp * lerp(0.9, 2.7, duskAmt);
+  bounceLight.intensity = p.lamp * lerp(1.1, 2.9, duskAmt);
   /* character rim: warm lantern edge at dusk, cool moon edge at
      night, always tracing the silhouette off the dark background */
   camera.getWorldDirection(_fwd);
@@ -3759,10 +4187,18 @@ function tick(dt){
   rimLight.color.lerpColors(RIM_WARM, RIM_COOL, moonLightAmt);
   var rimAmt = lerp(0.55, 1.15, duskAmt);
   charRimMats.forEach(function(m){
-    m.userData.rim.color.value.copy(rimLight.color);
-    m.userData.rim.strength.value = m.userData.rimBase * rimAmt;
+    if(m.userData.isGirl && spiritAmt > 0.01){
+      /* her edge light turns warm gold and strengthens — the
+         fresnel outline that defines a spirit against the night */
+      m.userData.rim.color.value.lerpColors(rimLight.color, SPIRIT_RIM, spiritAmt);
+      m.userData.rim.strength.value =
+        m.userData.rimBase * rimAmt * (1 + spiritAmt * 2.4);
+    } else {
+      m.userData.rim.color.value.copy(rimLight.color);
+      m.userData.rim.strength.value = m.userData.rimBase * rimAmt;
+    }
   });
-  poolMat.opacity = lerp(0.14, 0.5, duskAmt);
+  poolMat.opacity = lerp(0.2, 0.55, duskAmt);
   sunGroup.position.set(camera.position.x - 15 - land * 4,
                         lerp(7.5, -9, Math.pow(duskAmt, 1.4)),
                         camera.position.z - 62);
@@ -3774,7 +4210,7 @@ function tick(dt){
   moonMat.opacity = moonAmt * 0.96;
   moonHaloMat.opacity = moonAmt * 0.3;   /* restrained halo, soft night */
   sunHaloSpriteMat.opacity = sunVis * lerp(0.34, 0.1, duskAmt);
-  lanternHaloMat.opacity = lerp(0.1, 0.38, duskAmt) *
+  lanternHaloMat.opacity = lerp(0.16, 0.42, duskAmt) *
     (0.97 + 0.03 * Math.sin(elapsed * 5.1));
   /* the full moon rides in-frame in both orientations: right of
      centre, clear of the lyric boards, whole disc visible at the end */
@@ -3782,11 +4218,11 @@ function tick(dt){
                          lerp(7, 11.4, moonAmt), camera.position.z - 62);
   moonDisc.lookAt(camera.position);
   starMat.opacity = state.stars ? clamp((duskAmt - 0.55) * 2.2, 0, 0.95) : 0;
-  windowMat.emissiveIntensity = lerp(1.1, 2.0, duskAmt);
+  windowMat.emissiveIntensity = lerp(1.5, 2.3, duskAmt);
   archLampMat.emissiveIntensity = lerp(1.4, 2.9, clamp(p.arms, 0, 1));
   pillarGlowMat.emissiveIntensity = lerp(1.2, 2.4, clamp(p.petals, 0, 1));
   cloudMat.color.lerpColors(CLOUD_A, CLOUD_B, duskAmt);
-  cloudMat.opacity = lerp(0.3, 0.18, duskAmt);
+  cloudMat.opacity = lerp(0.8, 0.3, duskAmt);
   clouds.forEach(function(c){
     c.g.position.x += c.speed * dt;
     if(c.g.position.x > 30) c.g.position.x = -30;
@@ -3832,7 +4268,9 @@ function tick(dt){
   });
   grassTimeUni.value = elapsed;
   compMat.uniforms.uTime.value = elapsed;
-  compMat.uniforms.uBloomStrength.value = lerp(0.38, 0.46, duskAmt);
+  compMat.uniforms.uBloomStrength.value =
+    lerp(0.44, 0.5, duskAmt) + spiritGlowAmt * 0.13;
+  compMat.uniforms.uSat.value = lerp(1.16, 1.07, duskAmt);
 
   /* ---- lyrics: glowing blocks, hard safe margin, sung-instant timing ---- */
   var cur = displayLine();
@@ -3895,6 +4333,11 @@ function tick(dt){
 
   loopFadeEl.style.opacity = '0';   /* no loop, no fade back to the start */
 
+  /* yaad wali ladki: ease between spirit and normal look */
+  spiritAmt += ((state.spirit ? 1 : 0) - spiritAmt) * Math.min(1, dt * 2.4);
+  if(Math.abs(spiritAmt - (state.spirit ? 1 : 0)) < 0.002)
+    spiritAmt = state.spirit ? 1 : 0;
+
   /* ---- her: walking away through every zone ---- */
   var girlX = p.girlX, girlZ = p.girlZ, girlO = p.girlO, walkAmt = p.girlWalk;
   if(!state.drift){ girlX = GIRL_HOME.x; girlZ = GIRL_HOME.z; girlO = Math.max(girlO, 0.9); walkAmt = 0; }
@@ -3920,7 +4363,8 @@ function tick(dt){
   girl.position.set(girlX,
     groundY(girlX, girlZ) + 0.04 +
     (walking ? Math.abs(Math.sin(stride)) * 0.055 * girlWalkSm
-             : Math.sin(elapsed * 1.6) * 0.012),
+             : Math.sin(elapsed * 1.6) * 0.012) +
+    spiritAmt * (0.045 + Math.sin(elapsed * 1.15) * 0.03),   /* she hovers a breath above the path */
     girlZ);
   girl.rotation.y = state.drift ? p.girlRot : -0.6;
   girl.rotation.z = Math.sin(stride) * 0.03 * girlWalkSm;   /* hip sway */
@@ -3931,8 +4375,8 @@ function tick(dt){
   girlBody.rotation.x = girlWalkSm * 0.045;                 /* walk lean */
   applyIdle(girlRig, 0.8, girlO);
   girl.visible = girlO > 0.01;
-  girlMats.forEach(function(m){ m.opacity = girlO; });
-  blushMatG.opacity = 0.45 * girlO;
+  applySpiritLook(girlO);
+  spiritGlowAmt = spiritAmt * girlO;
   var swing = Math.sin(stride) * 0.52 * girlWalkSm;
   girlFeet[0].rotation.x = swing; girlFeet[1].rotation.x = -swing;
   /* knees fold as each leg swings through, straighten as it plants */
@@ -4009,17 +4453,19 @@ function tick(dt){
     anchorX = cs.p.x; anchorY = cs.p.y; anchorZ = cs.p.z;
   });
   /* hem spring: chases the walk + wind, overshoots a little, settles */
-  hemSwayV += ((girlWalkSm * 0.55 + wind * 0.16) - hemSway) * dt * 26;
+  hemSwayV += ((girlWalkSm * 0.55 + wind * 0.16 * (1 + spiritAmt * 0.7)) - hemSway) * dt * 26;
   hemSwayV *= Math.exp(-dt * 5.2);
   hemSway += hemSwayV * dt;
   hemSegs.forEach(function(hs){
+    hs.p.scale.y = 1 + spiritAmt * 0.3;      /* longer flowing hem */
     hs.h.rotation.x = 0.1 +
       hemSway * (0.3 + 0.34 * Math.cos(hs.ang)) +
-      Math.sin(elapsed * 3.2 - hs.ang * 2) * 0.055 * (0.4 + wind) +
+      Math.sin(elapsed * 3.2 - hs.ang * 2) * 0.055 * (0.4 + wind) * (1 + spiritAmt * 0.8) +
       Math.sin(stride * 2 - 1) * 0.07 * girlWalkSm * Math.cos(hs.ang);
   });
   /* hair sways a beat behind her steps and lifts in the wind */
   if(girlHairBack){
+    girlHairBack.scale.y = 1 + spiritAmt * 0.3;   /* hair falls longer */
     girlHairBack.rotation.x = 0.06 + hemSway * 0.22 +
       Math.sin(elapsed * 2.1) * 0.035 * wind +
       Math.sin(stride * 2 - 1.4) * 0.05 * girlWalkSm -
@@ -4028,6 +4474,7 @@ function tick(dt){
       Math.sin(stride - 0.9) * 0.04 * girlWalkSm;
   }
   girlHairLocks.forEach(function(lock, li){
+    lock.scale.y = 1 + spiritAmt * 0.4;
     lock.rotation.x = Math.sin(elapsed * 2.6 + li * 1.9) * 0.07 * wind +
       Math.sin(stride * 2 - 1.1 + li * 0.6) * 0.08 * girlWalkSm;
     lock.rotation.z = (li === 0 ? -1 : 1) *
@@ -4126,12 +4573,44 @@ function tick(dt){
     groundY(girlX, girlZ) + 0.1, girlZ + 0.45 * shadowLen);
   girlBlob.rotation.y = shadowAng;
   girlBlob.scale.set(1.35, 1, 1.6 + shadowLen * 0.8);
-  girlBlob.material.opacity = 0.42 * girlO;
+  girlBlob.material.opacity = 0.42 * girlO * (1 - spiritAmt * 0.92);
   girlBlob.visible = girlO > 0.01;
   girlContact.position.set(girlX, groundY(girlX, girlZ) + 0.115, girlZ);
   girlContact.scale.set(0.95, 1, 1.15 + Math.abs(Math.sin(stride)) * 0.18 * girlWalkSm);
-  girlContact.material.opacity = 0.58 * girlO;
+  girlContact.material.opacity = 0.58 * girlO * (1 - spiritAmt * 0.85);
   girlContact.visible = girlO > 0.01;
+  /* yaad wali ladki: halo, travelling light, ground pool, motes —
+     light where her shadow would be */
+  var spiritVis = spiritAmt * girlO;
+  spiritHalo.position.set(girlX, girl.position.y + 1.55, girlZ);
+  spiritHaloMat.opacity = 0.24 * spiritVis * (0.92 + 0.08 * Math.sin(elapsed * 2.3));
+  var haloPulse = 1 + Math.sin(elapsed * 1.7) * 0.04;
+  spiritHalo.scale.set(3.6 * haloPulse, 4.4 * haloPulse, 1);
+  spiritHalo.visible = spiritVis > 0.01;
+  spiritLight.position.set(girlX, girl.position.y + 1.7, girlZ);
+  spiritLight.intensity = spiritVis * lerp(2.4, 3.8, duskAmt) *
+    (0.94 + 0.06 * Math.sin(elapsed * 3.1));
+  spiritPool.position.set(girlX, groundY(girlX, girlZ) + 0.14, girlZ);
+  var poolPulse = 2.9 * (1 + Math.sin(elapsed * 2.0) * 0.05);
+  spiritPool.scale.set(poolPulse, 1, poolPulse * 0.82);
+  spiritPoolMat.opacity = Math.min(0.62, 0.5 * spiritVis * lerp(0.8, 1.15, duskAmt));
+  spiritPool.visible = spiritVis > 0.01;
+  spiritMotes.visible = spiritVis > 0.02;
+  if(spiritMotes.visible){
+    moteMat.opacity = 0.8 * spiritVis;
+    var moteBaseY = groundY(girlX, girlZ) + 0.12;
+    for(var mti=0; mti<MOTE_N; mti++){
+      var md = moteData[mti];
+      md.ang += md.swirl * dt;
+      md.y += md.rise * dt;
+      if(md.y > 2.7) md.y = 0.05;
+      motePos[mti*3]   = girlX + Math.cos(md.ang) * md.rad +
+        Math.sin(elapsed * 1.3 + md.sway) * 0.09;
+      motePos[mti*3+1] = moteBaseY + md.y;
+      motePos[mti*3+2] = girlZ + Math.sin(md.ang) * md.rad;
+    }
+    moteGeo.attributes.position.needsUpdate = true;
+  }
   standBlob.position.set(standX + shadowDirX * shadowLen,
     groundY(standX, standZ) + 0.1, standZ + 0.45 * shadowLen);
   standBlob.rotation.y = shadowAng;
@@ -4171,6 +4650,21 @@ function tick(dt){
   /* ---- readouts ---- */
   if(document.activeElement !== scrub) scrub.value = state.time;
   timeLabel.textContent = '♪ ' + fmtClock(st) + ' · ' + fmt(state.time) + ' / ' + fmt(total());
+  /* grief stage label + card highlight, quiet and out of the way */
+  var gIdx = state.timed ? griefStageIdx(st) : -1;
+  if(gIdx !== lastStageIdx){
+    lastStageIdx = gIdx;
+    if(gIdx >= 0){
+      stageTagEl.textContent = GRIEF_STAGES[gIdx][1];
+      stageTagEl.classList.toggle('on', state.started);
+    } else {
+      stageTagEl.classList.remove('on');
+    }
+    document.querySelectorAll('.stage-card').forEach(function(c){
+      c.classList.toggle('active',
+        parseInt(c.getAttribute('data-stage'), 10) === gIdx);
+    });
+  }
   var sec = sectionName(st);
   if(sec !== lastSection){
     lastSection = sec;
@@ -4194,7 +4688,7 @@ function tick(dt){
 }
 
 /* ================= init ================= */
-applyPreset('chorus');
+applyPreset('full');   /* share page opens on the whole song */
 resize();
 if(document.fonts && document.fonts.load){
   document.fonts.load('700 118px "Baloo 2"').then(function(){
